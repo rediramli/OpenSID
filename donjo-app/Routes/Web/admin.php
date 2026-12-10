@@ -1087,6 +1087,18 @@ Route::group('', ['namespace' => 'buku_umum'], static function (): void {
     });
 });
 
+// Buku Pokok Pemakaman
+Route::group('pemakaman', static function (): void {
+    Route::get('/datatables', 'Pemakaman@datatables')->name('kependudukan.pemakaman.datatables');
+    Route::get('/form/{id?}', 'Pemakaman@form')->name('kependudukan.pemakaman.form');
+    Route::post('/simpan/{id?}', 'Pemakaman@simpan')->name('kependudukan.pemakaman.simpan');
+    Route::get('/delete/{id}', 'Pemakaman@delete')->name('kependudukan.pemakaman.delete');
+    Route::get('/dialog_cetak/{jenis?}/{aksi?}', 'Pemakaman@dialog_cetak')->name('kependudukan.pemakaman.dialog_cetak');
+    Route::match(['GET', 'POST'], '/daftar/{jenis?}/{aksi?}', 'Pemakaman@daftar')->name('kependudukan.pemakaman.daftar');
+    Route::match(['GET', 'POST'], '/index', 'Pemakaman@index')->name('kependudukan.pemakaman.index');
+    Route::match(['GET', 'POST'], '', 'Pemakaman@index')->name('kependudukan.pemakaman.index-page');
+});
+
 // Buku Tanah Kas Desa
 Route::group('bumindes_tanah_kas_desa', static function (): void {
     Route::get('/datatables', 'Bumindes_tanah_kas_desa@datatables')->name('bumindes_tanah_kas_desa.datatables');
@@ -2012,3 +2024,4 @@ Route::group('theme', static function (): void {
     Route::match(['GET', 'POST'], '/deleteAll', 'Theme@deleteAll')->name('smtemas.deleteAll');
     Route::get('/pindai', 'Theme@pindai')->name('theme.pindai');
 });
+
