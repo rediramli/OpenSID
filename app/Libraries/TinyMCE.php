@@ -38,6 +38,7 @@
 namespace App\Libraries;
 
 use App\Enums\PeristiwaPendudukEnum;
+use App\Enums\TampilTteEnum;
 use App\Libraries\TinyMCE\AtasNama;
 use App\Libraries\TinyMCE\FakeDataIsian;
 use App\Libraries\TinyMCE\KodeIsianAnggotaKeluarga;
@@ -52,6 +53,7 @@ use App\Libraries\TinyMCE\KodeIsianPendudukLuar;
 use App\Libraries\TinyMCE\KodeIsianPeristiwa;
 use App\Libraries\TinyMCE\KodeIsianSurat;
 use App\Libraries\TinyMCE\KodeIsianWilayah;
+use App\Libraries\TinyMCE\TteLampiran;
 use App\Models\AliasKodeIsian;
 use App\Models\FormatSurat;
 use App\Models\LampiranSurat;
@@ -415,7 +417,7 @@ class TinyMCE
         return $daftar_kode_isian;
     }
 
-    public function formatPdf(string $header, string $footer, string $isi, $preview = false): string
+    public function formatPdf(string $header, string $footer, string $isi, $preview = false, int $tteTampil = 0): string
     {
         $isi = $this->escapeSymbols($isi);
         $isi = $this->generateMultiPage($isi);
@@ -473,6 +475,16 @@ class TinyMCE
             }
             </style>
         ';
+
+        // TTE dapat ditampilkan pada semua halaman seperti header.
+        if ($tteTampil === TampilTteEnum::SEMUA_HALAMAN) {
+            if ($isi_header !== '') {
+                $isi_header = str_replace('</page_header>', TteLampiran::markerHtml() . '</page_header>', $isi_header);
+            } else {
+                $isi_header = '<page_header>' . TteLampiran::markerHtml() . '</page_header>';
+                $backtop    = '10mm';
+            }
+        }
 
         $backimg = '';
 
@@ -714,7 +726,7 @@ class TinyMCE
      *
      * @return PdfMerge|null
      */
-    public function generateLampiran($id = null, array $data = [], array $input = [], $preview = false)
+    public function generateLampiran($id = null, array $data = [], array $input = [], $preview = false, $logSurat = null)
     {
         if (empty($data['surat']['lampiran'])) {
             return;
@@ -731,6 +743,7 @@ class TinyMCE
 
         $surat         = $data['surat'];
         $lampiran_list = $input['lampiran'] ?? [];
+        $tampilTte     = TteLampiran::tampil($surat);
 
         // Handle predefined formats
         if (isset($input['gunakan_format'])) {
@@ -750,6 +763,9 @@ class TinyMCE
 
         foreach ($lampiran_list as $lampiran_name) {
             $lampiran_name = strtolower($lampiran_name);
+            $pakaiTte      = TteLampiran::gunakanTte($surat, $lampiran_name);
+            $tte_qr        = $pakaiTte ? '[qr_code]' : '';
+            $tte_marker    = ($pakaiTte && $tampilTte === TampilTteEnum::HALAMAN_AWAL) ? '[qr_bsre]' : '';
             $view_path     = FCPATH . LOKASI_LAMPIRAN_SURAT_DESA . $lampiran_name . '/view.php';
             $data_path     = FCPATH . LOKASI_LAMPIRAN_SURAT_DESA . $lampiran_name . '/data.php';
 
@@ -778,10 +794,22 @@ class TinyMCE
             $data['isi_surat'] = $html;
             $processed_html    = $this->gantiKodeIsian($data, false);
 
-            // Replace images using KodeIsianGambar
-            $data_gambar    = KodeIsianGambar::set($data['surat'], $processed_html, $surat, true);
+            // Replace images using KodeIsianGambar.
+            // Lampiran yang di-TTE memakai LogSurat agar QR verifikasinya valid.
+            $request_gambar = $pakaiTte ? array_merge((array) $surat, ['qr_code' => 1]) : $data['surat'];
+            $data_gambar    = KodeIsianGambar::set($request_gambar, $processed_html, $pakaiTte ? $logSurat : $surat, true);
             $processed_html = $data_gambar['result'];
             $surat->urls_id = $data_gambar['urls_id'];
+
+            if ($pakaiTte) {
+                if ($tampilTte === TampilTteEnum::HALAMAN_AWAL && ! str_contains($processed_html, '[qr_bsre]')) {
+                    $processed_html = TteLampiran::tambahMarkerIsi($processed_html);
+                }
+                if ($tampilTte === TampilTteEnum::SEMUA_HALAMAN) {
+                    $processed_html = TteLampiran::tambahMarkerHeader($processed_html);
+                }
+                $processed_html = str_replace('[qr_bsre]', self::TAG_TTE, $processed_html);
+            }
 
             if ($preview) {
                 $processed_lampiran[strtoupper($lampiran_name)] = $processed_html;
@@ -902,10 +930,15 @@ class TinyMCE
         }
         $tagTTE           = self::TAG_TTE;
         $input            = json_decode($surat->input, true) ?? [];
-        $isi_cetak        = str_replace('[qr_bsre]', $tagTTE, $surat->isi_surat);
         $nama_surat       = $surat->nama_surat;
         $cetak['surat']   = $surat->formatSurat;
         $cetak['id_pend'] = $surat->id_pend;
+
+        $isi_cetak = TteLampiran::siapkanIsiSurat($surat->isi_surat, $cetak['surat']);
+        if (TteLampiran::tampil($cetak['surat']) === TampilTteEnum::SEMUA_HALAMAN) {
+            $isi_cetak = TteLampiran::tambahMarkerHeader($isi_cetak);
+        }
+        $isi_cetak = str_replace('[qr_bsre]', $tagTTE, $isi_cetak);
 
         $data_gambar    = KodeIsianGambar::set($cetak['surat'], $isi_cetak, $surat);
         $isi_cetak      = $data_gambar['result'];
@@ -927,7 +960,7 @@ class TinyMCE
         // convert in PDF
         try {
             $this->generateSurat($isi_cetak, $cetak, $margin_cm_to_mm, $this->defaultFont);
-            $this->generateLampiran($surat->id_pend, $cetak, $input);
+            $this->generateLampiran($surat->id_pend, $cetak, $input, false, $surat);
 
             $this->pdfMerge->merge(FCPATH . LOKASI_ARSIP . $nama_surat, 'FI');
         } catch (Html2PdfException $e) {

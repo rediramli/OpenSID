@@ -2,6 +2,11 @@
 
     @include('admin.pengaturan_surat.kembali')
 
+    @php
+        $tteTampil = (int) ($suratMaster->tte_tampil ?? 0);
+        $lampiranTte = array_filter(explode(',', (string) ($suratMaster->lampiran_tte ?? '')));
+    @endphp
+
     <div class="box-body form-horizontal">
         <div class="form-group">
             <label class="col-sm-3 control-label" for="kode_surat">Kode/Klasifikasi Surat</label>
@@ -193,6 +198,23 @@
         </div>
 
         <div class="form-group">
+            <label class="col-sm-3 control-label">Lampiran yang di-TTE</label>
+            <div class="col-sm-7">
+                @if ($viewOnly)
+                    @foreach ($lampiranTte as $item)
+                        <input type="hidden" name="lampiran_tte[]" value="{{ $item }}">
+                    @endforeach
+                @endif
+                <select class="form-control input-sm select2" name="lampiran_tte[]" multiple="multiple" data-placeholder="Pilih Lampiran yang di-TTE">
+                    @foreach ($daftar_lampiran as $value)
+                        <option value="{{ $value }}" @selected(in_array($value, $lampiranTte))>{{ $value }}</option>
+                    @endforeach
+                </select>
+                <p class="help-block">Lampiran yang dipilih ikut ditandatangani secara elektronik saat surat di-TTE.</p>
+            </div>
+        </div>
+
+        <div class="form-group">
             <label class="col-sm-3 control-label">Tampilkan QR Code</label>
             <div class="btn-group col-xs-12 col-sm-8" data-toggle="buttons">
                 <label id="lq1" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active($suratMaster->qr_code)">
@@ -248,6 +270,21 @@
                         @checked(!$suratMaster->qr_code_tte)
                         autocomplete="off"
                     >Tidak
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Tampilkan TTE</label>
+            <div class="btn-group col-xs-12 col-sm-8" data-toggle="buttons">
+                <label id="ltt1" for="itt1" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active($tteTampil == 1)">
+                    <input id="itt1" type="radio" name="tte_tampil" class="form-check-input" value="1" @checked($tteTampil == 1) autocomplete="off">Semua Halaman
+                </label>
+                <label id="ltt2" for="itt2" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active($tteTampil == 2)">
+                    <input id="itt2" type="radio" name="tte_tampil" class="form-check-input" value="2" @checked($tteTampil == 2) autocomplete="off">Hanya Halaman Awal
+                </label>
+                <label id="ltt3" for="itt3" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active($tteTampil == 0)">
+                    <input id="itt3" type="radio" name="tte_tampil" class="form-check-input" value="0" @checked($tteTampil == 0) autocomplete="off">Tidak
                 </label>
             </div>
         </div>

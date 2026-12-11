@@ -42,6 +42,7 @@ use App\Enums\StatusEnum;
 use App\Exports\SuratLayananExport;
 use App\Libraries\TinyMCE;
 use App\Libraries\TinyMCE\KodeIsianPendudukLuar;
+use App\Libraries\TinyMCE\TteLampiran;
 use App\Models\AliasKodeIsian;
 use App\Models\FormatSurat;
 use App\Models\KlasifikasiSurat;
@@ -561,8 +562,9 @@ class Surat_master extends Admin_Controller
             $preview   = $this->tinymce->getPreview(request: $request, redirect: false);
             $isi_cetak = $preview->getResult();
 
-            // Ubah jadi format pdf
-            $isi_cetak = $this->tinymce->formatPdf($this->request['header'], $this->request['footer'], $isi_cetak);
+            // Ubah jadi format pdf (termasuk penanda TTE sesuai opsi tampilan)
+            $isi_cetak = TteLampiran::siapkanIsiSurat($isi_cetak, $this->request);
+            $isi_cetak = $this->tinymce->formatPdf($this->request['header'], $this->request['footer'], $isi_cetak, false, TteLampiran::tampil($this->request));
 
             if ($this->request['margin_global'] == 1) {
                 $margins = setting('surat_margin_cm_to_mm');
@@ -853,6 +855,8 @@ class Surat_master extends Admin_Controller
             'orientasi'                => $request['orientasi'],
             'ukuran'                   => $request['ukuran'],
             'lampiran'                 => is_array($request['lampiran']) ? implode(',', $request['lampiran']) : $request['lampiran'],
+            'lampiran_tte'             => is_array($request['lampiran_tte'] ?? null) ? implode(',', $request['lampiran_tte']) : (string) ($request['lampiran_tte'] ?? ''),
+            'tte_tampil'               => (int) ($request['tte_tampil'] ?? 0),
             'header'                   => (int) $request['header'],
             'footer'                   => (int) $request['footer'],
             'format_nomor'             => $request['format_nomor'],
@@ -893,6 +897,8 @@ class Surat_master extends Admin_Controller
                 'url_surat'           => str_replace('sistem-', '', $item['url_surat']), // Hapus prefix sistem- pada url surat agar tidak sama dengan surat bawaan sistem
                 'kode_surat'          => $item['kode_surat'],
                 'lampiran'            => $item['lampiran'],
+                'lampiran_tte'        => $item['lampiran_tte'] ?? '',
+                'tte_tampil'          => (int) ($item['tte_tampil'] ?? 0),
                 'kunci'               => $item['kunci'] ? StatusEnum::YA : StatusEnum::TIDAK,
                 'favorit'             => $item['favorit'] ? StatusEnum::YA : StatusEnum::TIDAK,
                 'jenis'               => FormatSurat::TINYMCE_DESA, // Surat yang diimpor selalu jenis surat desa

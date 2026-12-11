@@ -46,5 +46,6 @@ class Migrasi_rev
     public function up()
     {
         // shortcut_cache();
+        $this->runMigration('2026_12_11_000000_add_tte_lampiran_to_tweb_surat_format_table');
     }
 }

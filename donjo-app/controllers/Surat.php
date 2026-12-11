@@ -43,6 +43,7 @@ use App\Enums\StatusEnum;
 use App\Enums\StatusSuratKecamatanEnum;
 use App\Libraries\TinyMCE;
 use App\Libraries\TinyMCE\KodeIsianGambar;
+use App\Libraries\TinyMCE\TteLampiran;
 use App\Models\DokumenHidup;
 use App\Models\FcmToken;
 use App\Models\FormatSurat;
@@ -467,10 +468,10 @@ class Surat extends Admin_Controller
 
         // convert in PDF
         try {
-            $isi_surat = $this->tinymce->gantiKodeIsian($log_surat, false);
+            $isi_surat = TteLampiran::siapkanIsiSurat($this->tinymce->gantiKodeIsian($log_surat, false), $cetak['surat']);
 
             // Ubah jadi format pdf
-            $isi_cetak  = $this->tinymce->formatPdf($cetak['surat']->header, $cetak['surat']->footer, $isi_surat, $preview);
+            $isi_cetak  = $this->tinymce->formatPdf($cetak['surat']->header, $cetak['surat']->footer, $isi_surat, $preview, TteLampiran::tampil($cetak['surat']));
             $nama_surat = $this->nama_surat_arsip($cetak['surat']['url_surat'], $nik, $cetak['no_surat']);
 
             $log_surat['nama_surat'] = $nama_surat;
@@ -508,7 +509,7 @@ class Surat extends Admin_Controller
             $defaultFont = underscore($this->session->pengaturan_surat['font_surat'] ?? setting('font_surat'));
 
             $this->tinymce->generateSurat($isi_cetak, $cetak, $margin_cm_to_mm, $defaultFont);
-            $this->tinymce->generateLampiran($logSurat->id_pend, $cetak, $cetak['input']);
+            $this->tinymce->generateLampiran($logSurat->id_pend, $cetak, $cetak['input'], false, $logSurat);
 
             if ($preview) {
                 Urls::where('id', $logSurat->urls_id)->delete();

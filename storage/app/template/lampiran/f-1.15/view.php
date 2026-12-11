@@ -315,6 +315,12 @@
 			<td colspan="13" style="text-align: center;"><?= 'NIP&nbsp;&nbsp;:&nbsp;' . $penandatangan['nip']?></td>
 			<td colspan="22">&nbsp;</td>
 		</tr>
+		<tr>
+			<td colspan="48" style="text-align: center;">
+				<?= $tte_qr ?? '' ?>
+				<?= $tte_marker ?? '' ?>
+			</td>
+		</tr>
 		<tr><td colspan="48">&nbsp;</td></tr>
 		<tr><td colspan="48">&nbsp;</td></tr>
 		<tr>
