@@ -129,8 +129,10 @@ class Surat_master extends Admin_Controller
         if ($this->input->is_ajax_request()) {
             $kunci = $this->input->get('status');
             $jenis = $this->input->get('jenis');
+            $tte   = $this->input->get('tte');
 
-            return datatables((new FormatSurat())->jenis($jenis)->kunci($kunci))
+            return datatables((new FormatSurat())->jenis($jenis)->kunci($kunci)
+                ->when($tte !== '' && $tte !== null, static fn ($query) => $query->where('tte', (int) $tte)))
                 ->addIndexColumn()
                 ->addColumn('ceklist', static fn ($row): string => '<input type="checkbox" name="id_cb[]" value="' . $row->id . '" />')
                 ->addColumn('aksi', static function ($row): string {
@@ -171,7 +173,8 @@ class Surat_master extends Admin_Controller
                     return $aksi;
                 })
                 ->editColumn('lampiran', static fn ($row): string => kode_format($row->lampiran))
-                ->rawColumns(['ceklist', 'aksi', 'template_surat'])
+                ->editColumn('nama', static fn ($row): string => e($row->nama) . ($row->tte ? ' <span class="label label-success" title="Menggunakan TTE">TTE</span>' : ''))
+                ->rawColumns(['ceklist', 'aksi', 'template_surat', 'nama'])
                 ->make();
         }
 
@@ -845,6 +848,7 @@ class Surat_master extends Admin_Controller
             'syarat_surat'             => $request['mandiri'] ? ($request['id_cb'] ? json_encode($request['id_cb']) : null) : null,
             'qr_code'                  => $request['qr_code'],
             'qr_code_tte'              => $request['qr_code_tte'],
+            'tte'                      => (int) ($request['tte'] ?? StatusEnum::TIDAK),
             'logo_garuda'              => $request['logo_garuda'],
             'kecamatan'                => (int) ((setting('tte') == StatusEnum::YA) ? $request['kecamatan'] : 0),
             'template_desa'            => $request['template_desa'],
@@ -901,6 +905,7 @@ class Surat_master extends Admin_Controller
                 'satuan_masa_berlaku' => $item['satuan_masa_berlaku'],
                 'qr_code'             => $item['qr_code'] ? StatusEnum::YA : StatusEnum::TIDAK,
                 'qr_code_tte'         => $item['qr_code_tte'] ? StatusEnum::YA : StatusEnum::TIDAK,
+                'tte'                 => ! empty($item['tte']) ? StatusEnum::YA : StatusEnum::TIDAK,
                 'logo_garuda'         => $item['logo_garuda'] ? StatusEnum::YA : StatusEnum::TIDAK,
                 'syarat_surat'        => json_decode((string) $item['syarat_surat'], true),
                 'template'            => $item['template'],

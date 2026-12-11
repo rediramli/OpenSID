@@ -33,6 +33,13 @@
                         {{-- Aktif = Kunci 0, Tidak Aktif = Kunci 1 --}}
                     </select>
                 </div>
+                <div class="col-sm-2">
+                    <select class="form-control input-sm select2" id="tte" name="tte">
+                        <option value="">Semua TTE</option>
+                        <option value="1">Ya</option>
+                        <option value="0">Tidak</option>
+                    </select>
+                </div>
                 <div class="col-sm-3">
                     <select class="form-control input-sm select2" id="jenis" name="jenis">
                         <option value="">Pilih Surat</option>
@@ -77,6 +84,7 @@
                     data: function(d) {
                         d.status = $('#status').val();
                         d.jenis = $('#jenis').val();
+                        d.tte = $('#tte').val();
                     }
                 },
                 columns: [{
@@ -143,6 +151,10 @@
             });
 
             $('#jenis').on('select2:select', function(e) {
+                TableData.draw();
+            });
+
+            $('#tte').on('select2:select', function(e) {
                 TableData.draw();
             });
         });

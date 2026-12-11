@@ -26,6 +26,18 @@
                 </div>
             </div>
         </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Gunakan TTE</label>
+            <div class="btn-group col-xs-12 col-sm-8" data-toggle="buttons">
+                <label id="ltte1" for="itte1" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active($suratMaster->tte)">
+                    <input id="itte1" type="radio" name="tte" class="form-check-input" value="1" @checked($suratMaster->tte) autocomplete="off">Ya
+                </label>
+                <label id="ltte2" for="itte2" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active(! $suratMaster->tte)">
+                    <input id="itte2" type="radio" name="tte" class="form-check-input" value="0" @checked(! $suratMaster->tte) autocomplete="off">Tidak
+                </label>
+            </div>
+        </div>
+
         @if (strpos($form_action, 'insert') !== false && is_null($suratMaster->template))
             <div class="form-group">
                 <label class="col-sm-3 control-label" for="nama">Pemohon Surat</label>
