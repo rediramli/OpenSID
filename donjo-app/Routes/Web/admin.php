@@ -1248,6 +1248,24 @@ Route::group('keuangan', static function (): void {
     Route::get('laporan', 'Keuangan_laporan@index')->name('keuangan_laporan.index');
     Route::get('data_anggaran', 'Keuangan_laporan@data_anggaran')->name('keuangan_laporan.data_anggaran');
     Route::get('load_data', 'Keuangan_laporan@load_data')->name('keuangan_laporan.load_data');
+
+    // Keuangan > Perencanaan (Bank Usulan, Pagu Indikatif, RKPDes)
+    Route::group('perencanaan', static function (): void {
+        Route::get('/', 'Keuangan_perencanaan@index')->name('keuangan.perencanaan');
+        Route::get('/usulan', 'Keuangan_perencanaan@usulan')->name('keuangan.perencanaan.usulan');
+        Route::get('/rkpdes', 'Keuangan_perencanaan@rkpdes')->name('keuangan.perencanaan.rkpdes');
+        Route::get('/rkpdes/ekspor', 'Keuangan_perencanaan@rkpdesEkspor')->name('keuangan.perencanaan.rkpdes.ekspor');
+
+        Route::get('/pagu/datatables', 'Keuangan_perencanaan@paguDatatables')->name('keuangan.perencanaan.pagu.datatables');
+        Route::get('/pagu_form/{id?}', 'Keuangan_perencanaan@paguForm')->name('keuangan.perencanaan.pagu_form');
+        Route::post('/pagu/simpan', 'Keuangan_perencanaan@paguSimpan')->name('keuangan.perencanaan.pagu.simpan');
+        Route::get('/pagu/hapus/{id}', 'Keuangan_perencanaan@paguHapus')->name('keuangan.perencanaan.pagu.hapus');
+
+        Route::get('/usulan/datatables', 'Keuangan_perencanaan@usulanDatatables')->name('keuangan.perencanaan.usulan.datatables');
+        Route::get('/usulan_form/{id?}', 'Keuangan_perencanaan@usulanForm')->name('keuangan.perencanaan.usulan_form');
+        Route::post('/usulan/simpan', 'Keuangan_perencanaan@usulanSimpan')->name('keuangan.perencanaan.usulan.simpan');
+        Route::get('/usulan/hapus/{id}', 'Keuangan_perencanaan@usulanHapus')->name('keuangan.perencanaan.usulan.hapus');
+    });
 });
 // Keuangan > Input Data
 // Keuangan > Laporan Manual

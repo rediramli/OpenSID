@@ -966,6 +966,18 @@ class SettingModul extends Seeder
                 'parent'     => 5,
             ],
             [
+                'modul'      => 'Perencanaan',
+                'slug'       => 'keuangan-perencanaan',
+                'url'        => 'keuangan/perencanaan',
+                'aktif'      => 1,
+                'ikon'       => 'fa-calendar-check-o',
+                'urut'       => 5,
+                'level'      => 2,
+                'hidden'     => 0,
+                'ikon_kecil' => 'fa-calendar-check-o',
+                'parent'     => 201,
+            ],
+            [
                 'modul'      => 'Impor Data',
                 'slug'       => 'impor-data',
                 'url'        => 'keuangan/impor_data',

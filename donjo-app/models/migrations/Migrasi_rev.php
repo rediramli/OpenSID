@@ -46,5 +46,23 @@ class Migrasi_rev
     public function up()
     {
         // shortcut_cache();
+        $this->runMigration('2026_12_12_000000_create_keuangan_perencanaan_tables');
+        $this->tambahModulPerencanaan();
+    }
+
+    public function tambahModulPerencanaan(): void
+    {
+        $this->createModul([
+            'modul'      => 'Perencanaan',
+            'slug'       => 'keuangan-perencanaan',
+            'url'        => 'keuangan/perencanaan',
+            'aktif'      => 1,
+            'ikon'       => 'fa-calendar-check-o',
+            'urut'       => 5,
+            'level'      => 2,
+            'hidden'     => 0,
+            'ikon_kecil' => 'fa-calendar-check-o',
+            'parent_slug'  => 'keuangan',
+        ]);
     }
 }
