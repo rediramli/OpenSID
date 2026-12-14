@@ -53,11 +53,8 @@ class Data_rumah extends Admin_Controller
 
     public function __construct()
     {
-        file_put_contents('/tmp/opencode/datarumah-debug.log', "ctor start\n", FILE_APPEND);
         parent::__construct();
-        file_put_contents('/tmp/opencode/datarumah-debug.log', 'after parent, can-b=' . var_export(can('b'), true) . "\n", FILE_APPEND);
         isCan('b');
-        file_put_contents('/tmp/opencode/datarumah-debug.log', "ctor passed\n", FILE_APPEND);
     }
 
     public function index()
