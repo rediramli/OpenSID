@@ -17,7 +17,7 @@
                 <div class="box-header with-border">
                     <h3 class="box-title">Setelan Koneksi</h3>
                 </div>
-                {{ form_open(ci_route('prodeskel.simpan_setting'), ['class' => 'form-horizontal']) }}
+                {!! form_open(ci_route('prodeskel.simpan_setting'), ['class' => 'form-horizontal']) !!}
                 <div class="box-body">
                     <div class="form-group">
                         <label class="col-sm-4 control-label">Kode Registrasi</label>
@@ -58,7 +58,7 @@
                     </button>
                     <span id="hasil-tes" style="margin-left:8px;"></span>
                 </div>
-                {{ form_close() }}
+                {!! form_close() !!}
             </div>
         </div>
 

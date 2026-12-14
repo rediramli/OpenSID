@@ -2012,3 +2012,12 @@ Route::group('theme', static function (): void {
     Route::match(['GET', 'POST'], '/deleteAll', 'Theme@deleteAll')->name('smtemas.deleteAll');
     Route::get('/pindai', 'Theme@pindai')->name('theme.pindai');
 });
+
+// Admin Web > Sinkronisasi PRODESKEL
+Route::group('prodeskel', static function (): void {
+    Route::get('/', 'Prodeskel@index')->name('prodeskel.index');
+    Route::post('/simpan_setting', 'Prodeskel@simpan_setting')->name('prodeskel.simpan_setting');
+    Route::get('/tes_koneksi', 'Prodeskel@tes_koneksi')->name('prodeskel.tes_koneksi');
+    Route::match(['GET', 'POST'], '/tarik', 'Prodeskel@tarik')->name('prodeskel.tarik');
+    Route::match(['GET', 'POST'], '/kirim', 'Prodeskel@kirim')->name('prodeskel.kirim');
+});
