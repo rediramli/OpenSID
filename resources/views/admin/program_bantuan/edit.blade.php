@@ -52,7 +52,13 @@
                 <div class="form-group">
                     <label class="control-label col-sm-3" for="nama">Nama Program</label>
                     <div class="col-sm-8">
-                        <input name="nama" class="form-control input-sm nomor_sk" maxlength="100" placeholder="Nama Program" type="text" value="{{ $program['nama'] }}"></input>
+                        <input name="nama" class="form-control input-sm nomor_sk" maxlength="100" placeholder="Nama Program" type="text" value="{{ $program['nama'] }}" list="daftar-program-baku"></input>
+                        <datalist id="daftar-program-baku">
+                            @foreach ($daftar_program_baku ?? [] as $namaBaku)
+                                <option value="{{ $namaBaku }}"></option>
+                            @endforeach
+                        </datalist>
+                        <small class="help-block">Pilih nama baku nasional atau ketik nama program lain.</small>
                     </div>
                 </div>
                 <div class="form-group">

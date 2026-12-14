@@ -38,6 +38,7 @@
 defined('BASEPATH') || exit('No direct script access allowed');
 
 use App\Enums\AktifEnum;
+use App\Enums\ProgramBantuanEnum;
 use App\Enums\SasaranEnum;
 use App\Imports\BantuanImports;
 use App\Models\Bantuan;
@@ -188,7 +189,8 @@ class Program_bantuan extends Admin_Controller
         $data['kk_level'] = DB::table('tweb_penduduk_hubungan')->pluck('nama', 'id')->toArray();
 
         if ($this->form_validation->run() === false) {
-            $data['sasaran'] = SasaranEnum::all();
+            $data['sasaran']             = SasaranEnum::all();
+            $data['daftar_program_baku'] = ProgramBantuanEnum::all();
             view('admin.program_bantuan.create', $data);
         } else {
             $post = $this->input->post();
@@ -217,6 +219,7 @@ class Program_bantuan extends Admin_Controller
         $data['nama_excerpt'] = Str::limit($data['program']['nama'], 25);
         $data['kk_level']     = DB::table('tweb_penduduk_hubungan')->pluck('nama', 'id')->toArray();
         $data['sasaran']      = SasaranEnum::all();
+        $data['daftar_program_baku'] = ProgramBantuanEnum::all();
         if ($this->form_validation->run() === false) {
             view('admin.program_bantuan.edit', $data);
         } else {
@@ -547,7 +550,7 @@ class Program_bantuan extends Admin_Controller
         return [
             // Ambil dan bersihkan data input
             'sasaran'  => $post['cid'],
-            'nama'     => nomor_surat_keputusan($post['nama']),
+            'nama'     => nomor_surat_keputusan(ProgramBantuanEnum::normalisasi($post['nama'])),
             'ndesc'    => htmlentities((string) $post['ndesc']),
             'asaldana' => $post['asaldana'],
             'sdate'    => date('Y-m-d', strtotime((string) $post['sdate'])),
