@@ -71,6 +71,8 @@
                                 <th>Kategori</th>
                                 <th>Harga</th>
                                 <th>Satuan</th>
+                                <th>Stok</th>
+                                <th>Unggulan</th>
                                 <th>Potongan</th>
                                 <th>Deskripsi</th>
                             </tr>
@@ -155,6 +157,15 @@
                     },
                     {
                         'data': 'satuan'
+                    },
+                    {
+                        'data': 'stok'
+                    },
+                    {
+                        'data': 'is_unggulan',
+                        'render': function(data) {
+                            return (data == 1 || data === '1') ? 'Ya' : 'Tidak';
+                        }
                     },
                     {
                         'name': 'potongan',

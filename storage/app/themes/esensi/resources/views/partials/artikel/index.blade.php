@@ -8,6 +8,9 @@
     }
 @endphp
 @section('content')
+    @if (! empty($produk_unggulan))
+        @include('theme::partials.produk-unggulan')
+    @endif
     <!-- Tampilkan slider hanya di halaman awal. Tidak tampil pada daftar artikel di halaman kategori atau halaman selanjutnya serta halaman hasil pencarian -->
     @if (empty($cari) && count($slider_gambar ?? []) > 0 && request()->segment(2) != 'kategori' && (request()->segment(2) !== 'index' && request()->segment(1) !== 'index'))
         @include('theme::partials.slider')

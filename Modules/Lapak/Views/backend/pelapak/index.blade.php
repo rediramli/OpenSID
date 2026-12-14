@@ -4,13 +4,13 @@
 
 @section('title')
     <h1>
-        Pelapak
-        <small>Daftar Data</small>
+        UMKM / Pelapak
+        <small>Direktori Usaha Warga</small>
     </h1>
 @endsection
 
 @section('breadcrumb')
-    <li class="active">Pelapak</li>
+    <li class="active">UMKM / Pelapak</li>
 @endsection
 
 @section('content')
@@ -21,15 +21,18 @@
 
     <div class="box box-info">
         <div class="box-header with-border">
-            <x-tambah-button modal="true" :url="'lapak_admin/pelapak_form/'.$main->id" />
+            <x-tambah-button modal="true" :url="'lapak_admin/pelapak_form/' . ($main->id ?? '')" />
             <x-hapus-button :url="'lapak_admin/pelapak_delete_all'" :confirmDelete="true" :selectData="true" />
             @php
                 $listCetakUnduh = [
                     ['url' => 'lapak_admin/pelapak/dialog/cetak', 'modal' => true, 'judul' => 'Cetak', 'icon' => 'fa fa-print'],
-                    ['url' => 'lapak_admin/pelapak/dialog/unduh', 'modal' => true, 'judul' => 'Unduh', 'icon' => 'fa fa-download']
+                    ['url' => 'lapak_admin/pelapak/dialog/unduh', 'modal' => true, 'judul' => 'Unduh', 'icon' => 'fa fa-download'],
                 ];
             @endphp
             <x-split-button judul="Cetak/Unduh" :list="$listCetakUnduh" :icon="'fa fa-arrow-circle-down'" :type="'bg-purple'" :target="true" />
+            <a href="{{ site_url('umkm') }}" target="_blank" rel="noopener noreferrer" class="btn btn-social bg-olive btn-sm visible-xs-block visible-sm-inline-block visible-md-inline-block visible-lg-inline-block" title="Lihat Direktori UMKM di Website">
+                <i class="fa fa-external-link"></i> Lihat Direktori Web
+            </a>
         </div>
         <form id="mainform" name="mainform" method="post">
             <div class="box-body">
@@ -41,6 +44,14 @@
                             <option value="0">Tidak Aktif</option>
                         </select>
                     </div>
+                    <div class="col-sm-3">
+                        <select class="form-control input-sm select2" id="filter_bidang_usaha" name="bidang_usaha">
+                            <option value="">Semua Bidang Usaha</option>
+                            @foreach ($bidang_usaha ?? [] as $kode => $label)
+                                <option value="{{ $kode }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
                 <hr class="batas">
                 <div class="table-responsive">
@@ -50,8 +61,11 @@
                                 <th><input type="checkbox" id="checkall" /></th>
                                 <th>No</th>
                                 <th>Aksi</th>
-                                <th>Pelapak</th>
-                                <th>No. Telelpon</th>
+                                <th>Nama Usaha</th>
+                                <th>Pemilik (Pelapak)</th>
+                                <th>Bidang Usaha</th>
+                                <th>Alamat / Lokasi</th>
+                                <th>No. Telepon</th>
                                 <th>Jumlah Produk</th>
                             </tr>
                         </thead>
@@ -71,11 +85,11 @@
                 'autoWidth': false,
                 'pageLength': 10,
                 'order': [
-                    [3, 'desc']
+                    [4, 'desc']
                 ],
                 'columnDefs': [{
                         'searchable': false,
-                        'targets': [0, 1, 2, 5]
+                        'targets': [0, 1, 2, 8]
                     },
                     {
                         'orderable': false,
@@ -83,7 +97,7 @@
                     },
                     {
                         'className': 'padat',
-                        'targets': [0, 1, 4, 5]
+                        'targets': [0, 1, 7, 8]
                     },
                     {
                         'className': 'aksi',
@@ -95,6 +109,7 @@
                     'method': 'get',
                     'data': function(d) {
                         d.status = $('#status').val();
+                        d.bidang_usaha = $('#filter_bidang_usaha').val();
                     }
                 },
                 'columns': [{
@@ -115,8 +130,20 @@
                         orderable: false
                     },
                     {
+                        'data': 'nama_usaha_tampil',
+                        'name': 'pelapak.nama_usaha'
+                    },
+                    {
                         'data': 'pelapak',
                         'name': 'p.nama'
+                    },
+                    {
+                        'data': 'bidang_usaha_tampil',
+                        'name': 'pelapak.bidang_usaha'
+                    },
+                    {
+                        'data': 'alamat',
+                        'name': 'pelapak.alamat'
                     },
                     {
                         'data': 'telepon'
@@ -138,7 +165,7 @@
                 tabel_produk.column(2).visible(false);
             }
 
-            $('#status').on('select2:select', function(e) {
+            $('#status, #filter_bidang_usaha').on('select2:select change', function() {
                 tabel_produk.ajax.reload();
             });
         });

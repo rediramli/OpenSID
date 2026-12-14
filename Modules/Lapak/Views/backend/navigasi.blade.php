@@ -20,7 +20,7 @@
             <div class="info-box bg-green">
                 <span class="info-box-icon"><i class="fa fa-users fa-nav"></i></span>
                 <div class="info-box-content">
-                    <span class="info-box-text">PELAPAK</span>
+                    <span class="info-box-text">UMKM / PELAPAK</span>
                     <span class="info-box-number">{{ $jml_pelapak['aktif'] }}</span>
 
                     <div class="progress">

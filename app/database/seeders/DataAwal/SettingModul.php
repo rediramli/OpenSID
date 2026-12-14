@@ -1314,6 +1314,18 @@ class SettingModul extends Seeder
                 'parent'     => 0,
             ],
             [
+                'modul'      => 'UMKM',
+                'slug'       => 'umkm',
+                'url'        => 'lapak_admin/pelapak',
+                'aktif'      => 1,
+                'ikon'       => 'fa-shopping-bag',
+                'urut'       => 123,
+                'level'      => 2,
+                'hidden'     => 0,
+                'ikon_kecil' => 'fa-shopping-bag',
+                'parent'     => 0,
+            ],
+            [
                 'modul'      => 'Laporan APBDes',
                 'slug'       => 'laporan-apbdes',
                 'url'        => 'laporan_apbdes',

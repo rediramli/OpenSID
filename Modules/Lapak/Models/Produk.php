@@ -58,8 +58,10 @@ class Produk extends BaseModel
         'pesan_wa',
     ];
     protected $casts = [
-        'created_at' => 'datetime:d-m-Y',
-        'updated_at' => 'datetime:d-m-Y',
+        'created_at'  => 'datetime:d-m-Y',
+        'updated_at'  => 'datetime:d-m-Y',
+        'stok'        => 'integer',
+        'is_unggulan' => 'boolean',
     ];
 
     /**
@@ -109,6 +111,10 @@ class Produk extends BaseModel
                 'pk.kategori',
                 'p.nik',
                 'lp.zoom',
+                'lp.nama_usaha',
+                'lp.bidang_usaha',
+                'lp.alamat as alamat_usaha',
+                'lp.jam_operasional',
                 DB::raw("(case when p.nama is null then 'Admin' else p.nama end) as pelapak"),
                 DB::raw("(case when p.nama is null then '{$telepon}' else lp.telepon end) as telepon"),
                 DB::raw("if(lp.lat is null or lp.lat = ' ', if(m.lat is null or m.lat = ' ', '{$kantor->lat}', m.lat), lp.lat) as lat"),
@@ -120,6 +126,11 @@ class Produk extends BaseModel
             ->leftJoin('tweb_penduduk_map as m', 'p.id', '=', 'm.id')
             ->where('lp.status', '=', 1)
             ->where('pk.status', '=', 1);
+    }
+
+    public function scopeUnggulan($query)
+    {
+        return $query->where('is_unggulan', 1);
     }
 
     public function scopeListSatuan($query)
@@ -224,6 +235,8 @@ class Produk extends BaseModel
             'id_produk_kategori' => alfanumerik_spasi($post['id_produk_kategori']),
             'harga'              => bilangan($post['harga']),
             'satuan'             => alfanumerik_spasi($post['satuan']),
+            'stok'               => isset($post['stok']) && $post['stok'] !== '' ? (int) bilangan($post['stok']) : null,
+            'is_unggulan'        => ! empty($post['is_unggulan']) ? 1 : 0,
             'tipe_potongan'      => bilangan($post['tipe_potongan']),
             'deskripsi'          => ci()->security->xss_clean($post['deskripsi']),
             'foto'               => ($foto == []) ? null : json_encode($foto, JSON_THROW_ON_ERROR),

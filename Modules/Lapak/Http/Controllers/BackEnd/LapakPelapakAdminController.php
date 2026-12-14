@@ -35,6 +35,7 @@
  *
  */
 
+use App\Enums\BidangUsahaEnum;
 use App\Models\Pamong;
 use App\Models\PendudukMap;
 use App\Models\Wilayah;
@@ -57,19 +58,27 @@ class LapakPelapakAdminController extends AdminModulController
 
     public function index()
     {
-        $data['navigasi'] = Produk::navigasi();
+        $data['navigasi']     = Produk::navigasi();
+        $data['bidang_usaha'] = BidangUsahaEnum::all();
 
         if (request()->ajax()) {
             $status = request('status');
+            $bidang = request('bidang_usaha');
 
             $query = Pelapak::listPelapak()
-                ->when($status !== '', static function ($query) use ($status): void {
+                ->when($status !== '' && $status !== null, static function ($query) use ($status): void {
                     $query->where('pelapak.status', $status);
+                })
+                ->when($bidang !== '' && $bidang !== null, static function ($query) use ($bidang): void {
+                    $query->where('pelapak.bidang_usaha', $bidang);
                 });
 
             return datatables($query)
                 ->addColumn('ceklist', static fn ($row): string => '<input type="checkbox" name="id_cb[]" value="' . $row->id . '"/>')
                 ->addIndexColumn()
+                ->addColumn('nama_usaha_tampil', static fn ($row): string => e(trim((string) ($row->nama_usaha ?: ($row->pelapak ?? ''))) ?: '-'))
+                ->addColumn('bidang_usaha_tampil', static fn ($row): string => e(BidangUsahaEnum::valueOf($row->bidang_usaha) ?? '-'))
+                ->editColumn('alamat', static fn ($row): string => e($row->alamat ?: '-'))
                 ->addColumn('aksi', static function ($row): string {
                     $aksi = View::make('admin.layouts.components.buttons.edit', [
                         'url'   => "lapak_admin/pelapak_form/{$row->id}",
@@ -118,6 +127,7 @@ class LapakPelapakAdminController extends AdminModulController
         }
 
         $data['list_penduduk'] = (new Pelapak())->listPenduduk($data['main']->id_pend ?? 0);
+        $data['bidang_usaha']  = BidangUsahaEnum::all();
 
         return view('lapak::backend.pelapak.form', $data);
     }

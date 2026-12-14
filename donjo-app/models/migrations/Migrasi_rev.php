@@ -36,6 +36,7 @@
  */
 
 use App\Traits\Migrator;
+use Illuminate\Support\Facades\DB;
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
@@ -45,6 +46,28 @@ class Migrasi_rev
 
     public function up()
     {
-        // shortcut_cache();
+        $this->runMigration('2026_12_11_000000_add_umkm_fields_to_pelapak_and_produk_tables');
+        $this->tambahModulUmkm();
+    }
+
+    public function tambahModulUmkm(): void
+    {
+        $configId = identitas('id');
+
+        if (! DB::table('setting_modul')->where('config_id', $configId)->where('slug', 'umkm')->exists()) {
+            $this->createModul([
+                'modul'      => 'UMKM',
+                'slug'       => 'umkm',
+                'url'        => 'lapak_admin/pelapak',
+                'aktif'      => 1,
+                'ikon'       => 'fa-shopping-bag',
+                'urut'       => 123,
+                'level'      => 2,
+                'hidden'     => 0,
+                'ikon_kecil' => 'fa-shopping-bag',
+                'parent'     => 0,
+                'config_id'  => $configId,
+            ]);
+        }
     }
 }

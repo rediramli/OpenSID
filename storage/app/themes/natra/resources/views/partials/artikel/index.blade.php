@@ -8,6 +8,9 @@
     </style>
 @endpush
 @section('content')
+    @if (! empty($produk_unggulan))
+        @include('theme::partials.produk-unggulan')
+    @endif
     <div class="content_left" style="margin-bottom:10px;">
         <div class="archive_style_1">
             <div style="margin-top:10px;">

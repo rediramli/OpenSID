@@ -115,6 +115,9 @@ Route::group('', ['namespace' => 'fweb'], static function (): void {
     // Lapak
     Route::get('lapak', 'Lapak@index')->name('web.lapak.index');
 
+    // UMKM (direktori usaha warga terintegrasi Lapak)
+    Route::get('umkm', 'Umkm@index')->name('web.umkm.index');
+
     // Pembangunan
     Route::group('pembangunan', static function (): void {
         Route::get('/', 'Pembangunan@index')->name('web.pembangunan.index');

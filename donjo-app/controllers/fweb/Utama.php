@@ -41,6 +41,8 @@ use App\Libraries\Shortcode;
 use App\Models\Artikel;
 use App\Services\LaporanPenduduk;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
+use Modules\Lapak\Models\Produk;
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
@@ -101,6 +103,10 @@ class Utama extends Web_Controller
         }
 
         $data['covid'] = (new LaporanPenduduk())->listData('covid');
+
+        $data['produk_unggulan'] = Schema::hasColumn('produk', 'is_unggulan') && Schema::hasColumn('pelapak', 'nama_usaha')
+            ? Produk::listProduk()->unggulan()->limit(4)->get()
+            : collect();
         if ($cari !== '') {
             $data['judul_kategori'] = 'Hasil pencarian : ' . substr(e($cari), 0, 50);
         }

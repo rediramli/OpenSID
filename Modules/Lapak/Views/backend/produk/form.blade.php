@@ -94,6 +94,32 @@
                             </div>
                         </div>
                         <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="control-label" for="stok">Stok Produk</label>
+                                    <input
+                                        id="stok"
+                                        name="stok"
+                                        type="number"
+                                        class="form-control input-sm number"
+                                        placeholder="Stok (kosong = tidak terbatas)"
+                                        min="0"
+                                        style="text-align:right;"
+                                        value="{{ $main->stok ?? '' }}"
+                                    />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="control-label" for="is_unggulan">Produk Unggulan</label>
+                                    <select id="is_unggulan" name="is_unggulan" class="form-control input-sm">
+                                        <option value="0" @selected(($main->is_unggulan ?? 0) == 0)>Tidak</option>
+                                        <option value="1" @selected(($main->is_unggulan ?? 0) == 1)>Ya</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
                             <div class="col-sm-12">
                                 <label for="nama">Potongan Harga Produk</label>
                             </div>

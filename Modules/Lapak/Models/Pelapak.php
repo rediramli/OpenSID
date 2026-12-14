@@ -37,6 +37,7 @@
 
 namespace Modules\Lapak\Models;
 
+use App\Enums\BidangUsahaEnum;
 use App\Enums\StatusEnum;
 use App\Models\BaseModel;
 use App\Models\Penduduk;
@@ -53,6 +54,11 @@ class Pelapak extends BaseModel
     public $timestamps = false;
     protected $table   = 'pelapak';
     protected $guarded = [];
+    protected $appends = [
+        'nama_tampil',
+        'bidang_usaha_label',
+        'pesan_wa',
+    ];
 
     protected static function boot()
     {
@@ -154,11 +160,48 @@ class Pelapak extends BaseModel
         return $query->whereStatus(StatusEnum::YA);
     }
 
+    protected function getNamaTampilAttribute(): string
+    {
+        if (! empty($this->nama_usaha)) {
+            return (string) $this->nama_usaha;
+        }
+
+        return (string) ($this->attributes['pelapak'] ?? $this->penduduk?->nama ?? '-');
+    }
+
+    protected function getBidangUsahaLabelAttribute(): string
+    {
+        return (string) (BidangUsahaEnum::valueOf($this->bidang_usaha) ?? '-');
+    }
+
+    protected function getPesanWaAttribute(): ?string
+    {
+        if (empty($this->telepon)) {
+            return null;
+        }
+
+        $telepon = function_exists('format_telpon')
+            ? format_telpon($this->telepon)
+            : preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $this->telepon));
+
+        $namaUsaha = $this->nama_tampil;
+        $pesan     = rawurlencode("Halo {$namaUsaha}, saya ingin menanyakan produk/layanan UMKM Anda.");
+
+        return "https://api.whatsapp.com/send?phone={$telepon}&text={$pesan}";
+    }
+
     private function pelapakValidasi(): array
     {
+        $bidang = trim((string) request('bidang_usaha'));
+
         return [
-            'id_pend' => bilangan(request('id_pend')),
-            'telepon' => bilangan(request('telepon')),
+            'id_pend'         => bilangan(request('id_pend')),
+            'nama_usaha'      => strip_tags(trim((string) request('nama_usaha'))) ?: null,
+            'bidang_usaha'    => BidangUsahaEnum::hasKey($bidang) ? $bidang : null,
+            'telepon'         => bilangan(request('telepon')),
+            'alamat'          => strip_tags(trim((string) request('alamat'))) ?: null,
+            'jam_operasional' => strip_tags(trim((string) request('jam_operasional'))) ?: null,
+            'deskripsi'       => strip_tags(trim((string) request('deskripsi'))) ?: null,
         ];
     }
 }
