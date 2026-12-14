@@ -25,13 +25,19 @@ use App\Traits\Migrator;
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
-class Migrasi_2026121440
+class Migrasi_2026121451
 {
     use Migrator;
 
     public function up()
     {
+        $this->buatTabelProdeskel();
         $this->tambahModulSinkronisasiProdeskel();
+    }
+
+    public function buatTabelProdeskel()
+    {
+        $this->runMigration('2026_12_14_000000_create_prodeskel_tables');
     }
 
     public function tambahModulSinkronisasiProdeskel()

@@ -94,7 +94,7 @@ define('VERSION', '2607.0.1');
  *
  * Varsi database jika premium = 2025061501, jika umum = 2024101651 (6 bulan setelah rilis premium, namun rilis beta)
  */
-define('VERSI_DATABASE', '2026070151');
+define('VERSI_DATABASE', '2026121451');
 
 // Kode laporan statistik
 define('JUMLAH', 666);
