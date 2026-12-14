@@ -1314,6 +1314,18 @@ class SettingModul extends Seeder
                 'parent'     => 0,
             ],
             [
+                'modul'      => 'Data Rumah',
+                'slug'       => 'data-rumah',
+                'url'        => 'data_rumah/clear',
+                'aktif'      => 1,
+                'ikon'       => 'fa-home',
+                'urut'       => 124,
+                'level'      => 2,
+                'hidden'     => 0,
+                'ikon_kecil' => 'fa-home',
+                'parent'     => 2,
+            ],
+            [
                 'modul'      => 'Laporan APBDes',
                 'slug'       => 'laporan-apbdes',
                 'url'        => 'laporan_apbdes',

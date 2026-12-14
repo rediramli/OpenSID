@@ -212,6 +212,7 @@ define('LOKASI_FOTO_ARTIKEL', 'desa/upload/artikel/');
 define('FOTO_TIDAK_TERSEDIA', 'images/404-image-not-found.jpg');
 define('LOKASI_FOTO_BUKU_TAMU', 'desa/upload/buku_tamu/');
 define('LOKASI_FOTO_LOKASI', 'desa/upload/gis/lokasi/');
+define('LOKASI_FOTO_RUMAH', 'desa/upload/rumah/');
 define('LOKASI_FOTO_AREA', 'desa/upload/gis/area/');
 define('LOKASI_FOTO_GARIS', 'desa/upload/gis/garis/');
 define('LOKASI_DOKUMEN', 'desa/upload/dokumen/');

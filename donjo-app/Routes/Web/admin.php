@@ -413,6 +413,19 @@ Route::group('suplemen', static function (): void {
     Route::get('/ekspor/{id}', 'Suplemen@ekspor')->name('suplemen.ekspor');
 });
 
+// Data Rumah / Bangunan Permukiman Desa (#11050)
+Route::group('data_rumah', static function (): void {
+    Route::get('/clear', static function (): void {
+        redirect('data_rumah');
+    });
+    Route::get('/', 'Data_rumah@index')->name('data_rumah.index');
+    Route::get('/datatables', 'Data_rumah@datatables')->name('data_rumah.datatables');
+    Route::get('/form/{id?}', 'Data_rumah@form')->name('data_rumah.form');
+    Route::post('/create', 'Data_rumah@create')->name('data_rumah.create');
+    Route::post('/update/{id}', 'Data_rumah@update')->name('data_rumah.update');
+    Route::get('/delete/{id}', 'Data_rumah@delete')->name('data_rumah.delete');
+});
+
 // Kependudukan > Calon Pemilih
 Route::group('dpt', static function (): void {
     Route::get('/clear', static function (): void {

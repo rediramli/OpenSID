@@ -36,6 +36,7 @@
  */
 
 use App\Traits\Migrator;
+use Illuminate\Support\Facades\DB;
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
@@ -46,5 +47,30 @@ class Migrasi_rev
     public function up()
     {
         // shortcut_cache();
+        $this->runMigration('2026_12_14_000001_create_data_rumah_table');
+        $this->tambahModulDataRumah();
+    }
+
+    public function tambahModulDataRumah(): void
+    {
+        $configId = identitas('id');
+
+        if (! DB::table('setting_modul')->where('config_id', $configId)->where('slug', 'data-rumah')->exists()) {
+            $parentId = DB::table('setting_modul')->where('config_id', $configId)->where('slug', 'kependudukan')->value('id') ?? 0;
+
+            $this->createModul([
+                'modul'     => 'Data Rumah',
+                'slug'      => 'data-rumah',
+                'url'       => 'data_rumah/clear',
+                'aktif'     => 1,
+                'ikon'      => 'fa-home',
+                'urut'      => 124,
+                'level'     => 2,
+                'hidden'    => 0,
+                'ikon_kecil' => 'fa-home',
+                'parent'    => $parentId,
+                'config_id' => $configId,
+            ]);
+        }
     }
 }

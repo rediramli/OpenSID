@@ -79,6 +79,7 @@ class CreateGrupAksesService
                 'pengaturan-web' => 3,
                 'kategori'       => 3,
                 'lapak'          => 3,
+                'data-rumah'     => 3,
             ],
             'operator' => [
                 '*' => 3,
