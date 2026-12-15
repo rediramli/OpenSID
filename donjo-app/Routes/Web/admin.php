@@ -1961,6 +1961,8 @@ Route::group('dtks', static function (): void {
     Route::match(['GET', 'POST'], '/cetak2/{id?}', 'Dtks@cetak2')->name('dtks.cetak2');
     Route::match(['GET', 'POST'], '/new/{id_rtm}', 'Dtks@new')->name('dtks.new');
     Route::get('/latest/{id_rtm}', 'Dtks@latest')->name('dtks.latest');
+    Route::get('/estimasi-desil', 'Dtks@estimasiDesil')->name('dtks.estimasi_desil');
+    Route::get('/estimasi-desil/ekspor', 'Dtks@estimasiDesilEkspor')->name('dtks.estimasi_desil.ekspor');
     Route::get('/form/{id}', 'Dtks@form')->name('dtks.form');
     Route::post('/savePengaturan/{versi_dtks}', 'Dtks@savePengaturan')->name('dtks.savePengaturan');
     Route::post('/save/{id}', 'Dtks@save')->name('dtks.save');

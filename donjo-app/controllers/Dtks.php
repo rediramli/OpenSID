@@ -48,6 +48,7 @@ use App\Models\Wilayah;
 use App\Services\DTKSRegsosEk2022k;
 
 use App\Services\DtksService;
+use App\Services\EstimasiDesilService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 
@@ -352,6 +353,63 @@ class Dtks extends Admin_Controller
         }
 
         redirect("{$this->controller}/form/{$dtks->id}");
+    }
+
+    public function estimasiDesil()
+    {
+        isCan('b');
+
+        return view('admin.dtks.estimasi_desil', [
+            'hasil' => $this->hitungEstimasiDesil(),
+        ]);
+    }
+
+    public function estimasiDesilEkspor()
+    {
+        isCan('b');
+
+        $filename = 'estimasi-desil-dtsen-' . date('Ymd') . '.csv';
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['ESTIMASI LOKAL DESIL DTSEN - bukan desil resmi BPS']);
+        fputcsv($out, ['No KK', 'Kepala Keluarga', 'Skor Estimasi', 'Desil Estimasi']);
+
+        foreach ($this->hitungEstimasiDesil() as $item) {
+            fputcsv($out, [$item['no_kk'], $item['nama_kepala'], $item['skor'], $item['desil_estimasi']]);
+        }
+
+        fclose($out);
+        exit;
+    }
+
+    private function hitungEstimasiDesil(): array
+    {
+        $daftar = ModelDtks::with([
+            'dtksAnggota.penduduk:id,id_kk,sex,tanggallahir',
+            'keluarga.kepalaKeluarga:id,id_kk,nama',
+        ])
+            ->where('versi_kuisioner', DtksEnum::VERSION_CODE)
+            ->get()
+            ->map(static function ($dtks) {
+                $anggota = $dtks->dtksAnggota->map(static fn ($agt) => array_merge($agt->toArray(), [
+                    'penduduk' => $agt->penduduk ? $agt->penduduk->only(['id', 'sex', 'tanggallahir']) : [],
+                ]))->all();
+
+                $skor = EstimasiDesilService::hitungSkor(EstimasiDesilService::dariDataDtks($dtks->toArray(), $anggota));
+
+                return [
+                    'kk_id'        => $dtks->id,
+                    'no_kk'        => $dtks->keluarga->no_kk ?? '-',
+                    'nama_kepala'  => $dtks->keluarga->kepalaKeluarga->nama ?? '-',
+                    'skor'         => $skor,
+                ];
+            })
+            ->all();
+
+        return EstimasiDesilService::hitungDesil($daftar);
     }
 
     public function latest($id_rtm): void
