@@ -87,6 +87,16 @@
                                             @endforeach
                                         </select>
                                     </div>
+                                    <div class="form-group">
+                                        <label for="id_keluarga">atau Kepala Keluarga (tanpa syarat terdaftar DTKS)</label>
+                                        <select class="form-control input-sm select2" id="id_keluarga" name="id_keluarga" style="width:100%;">
+                                            <option value="">-- Silakan Cari No. KK / Nama Kepala Keluarga--</option>
+                                            @foreach ($keluarga ?? [] as $kk)
+                                                <option value="{{ $kk->id }}">No. KK {{ $kk->no_kk }} - {{ $kk->kepalaKeluarga->nama ?? '-' }}</option>
+                                            @endforeach
+                                        </select>
+                                        <small class="help-block">Pilih salah satu: Kepala Rumah Tangga di atas, atau Kepala Keluarga di sini. Keduanya tidak harus sudah tercentang terdaftar DTKS.</small>
+                                    </div>
                                     <button type="submit" class="btn btn-social btn-info btn-sm" id="ok"><i class='fa fa-check'></i> Simpan</button>
                                 </div>
                                 <div>
@@ -367,10 +377,16 @@
             if (ubah == 0) {
                 TableData.column(2).visible(false);
             }
+            $('#id_keluarga').on('change', function() {
+                $('#id_rtm').prop('required', !$(this).val());
+            });
+
             $('#form-new-dtks').one('submit', function(ev) {
                 ev.preventDefault();
                 let id_rtm = $('#id_rtm').val();
-                $('#form-new-dtks').attr('action', $('#form-new-dtks').data('action') + '/' + id_rtm);
+                let id_keluarga = $('#id_keluarga').val();
+                let suffix = id_keluarga ? 'A' : id_rtm;
+                $('#form-new-dtks').attr('action', $('#form-new-dtks').data('action') + '/' + suffix);
                 $(this).submit();
             });
 

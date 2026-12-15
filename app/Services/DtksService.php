@@ -40,12 +40,34 @@ namespace App\Services;
 use App\Enums\Dtks\DtksEnum;
 use App\Models\Config;
 use App\Models\Dtks;
+use App\Models\Keluarga;
+use App\Models\Rtm;
 use Exception;
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
 class DtksService
 {
+    /**
+     * Resolusi RTM dari sebuah Keluarga untuk pendataan DTKS berbasis
+     * Keluarga (#9459): kepala keluarga -> no_kk RTM -> id RTM.
+     * Mengembalikan null bila kepala keluarga belum masuk rumah tangga
+     * mana pun (id_rtm kosong) atau RTM-nya tidak ditemukan.
+     */
+    public static function resolusiIdRtmDariKeluarga(Keluarga $keluarga, ?callable $pencariRtmDariNoKk = null): ?int
+    {
+        $kepala = $keluarga->kepalaKeluarga;
+
+        if (! $kepala || empty($kepala->id_rtm)) {
+            return null;
+        }
+
+        $pencariRtmDariNoKk ??= static fn ($noKk) => Rtm::where('no_kk', $noKk)->first();
+        $rtm = $pencariRtmDariNoKk($kepala->id_rtm);
+
+        return $rtm ? (int) $rtm->id : null;
+    }
+
     public function synchroniseDTKSWithOpenSid(Dtks $dtks)
     {
         $config = Config::first();

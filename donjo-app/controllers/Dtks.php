@@ -84,6 +84,18 @@ class Dtks extends Admin_Controller
 
         $data['rtm'] = $rtm->filter(static fn ($value) => ! in_array($value->id, ModelDtks::pluck('id_rtm')->toArray()));
 
+        // Sumber pendataan dari Keluarga (#9459): semua KK yang belum ada
+        // di DTKS, tanpa syarat terdaftar DTKS/BDT. Kepala keluarga ikut
+        // dimuat untuk resolusi ke RTM-nya saat data baru dibuat.
+        $data['keluarga'] = Keluarga::with([
+            'kepalaKeluarga' => static function ($builder): void {
+                $builder->select('id', 'nama', 'nik', 'id_kk', 'id_rtm');
+            },
+        ])
+            ->whereNotIn('id', ModelDtks::pluck('id_keluarga')->filter()->toArray())
+            ->orderBy('no_kk')
+            ->get(['id', 'no_kk']);
+
         return view('admin.dtks.index', $data);
     }
 
@@ -295,7 +307,17 @@ class Dtks extends Admin_Controller
 
     public function new($id_rtm = 'A'): void
     {
-        $id_rtm = ($id_rtm == 'A') ? bilangan($this->request['id_rtm']) : bilangan($id_rtm);
+        $id_rtm      = ($id_rtm == 'A') ? bilangan($this->request['id_rtm']) : bilangan($id_rtm);
+        $id_keluarga = bilangan($this->request['id_keluarga'] ?? null);
+
+        if ($id_keluarga) {
+            $keluarga = Keluarga::find($id_keluarga);
+            $id_rtm   = $keluarga ? DtksService::resolusiIdRtmDariKeluarga($keluarga) : null;
+
+            if (! $id_rtm) {
+                redirect_with('error', 'Kepala keluarga belum masuk Rumah Tangga. Lengkapi dulu data rumah tangganya, baru buat pendataan DTKS dari keluarga ini.');
+            }
+        }
 
         if ($id_rtm == null) {
             redirect_with('error', 'RTM tidak ditemukan');
@@ -314,6 +336,10 @@ class Dtks extends Admin_Controller
                 'id_rtm'          => $id_rtm,
                 'is_draft'        => StatusEnum::YA,
             ]);
+
+            if ($id_keluarga) {
+                $dtks->update(['id_keluarga' => $id_keluarga]);
+            }
 
             try {
                 (new DtksService())->synchroniseDTKSWithOpenSid($dtks);
