@@ -240,6 +240,33 @@
                     </div>
                 </div>
             </div>
+            @if (! empty($revisi_artikel) && $revisi_artikel->count() > 0)
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Riwayat Revisi</h3>
+                    </div>
+                    <div class="box-body">
+                        <ul class="timeline-list" style="list-style: none; padding-left: 0;">
+                            @foreach ($revisi_artikel as $revisi)
+                                <li>
+                                    <strong>{{ tgl_indo2($revisi->created_at) }}</strong> &mdash;
+                                    diubah oleh <strong>{{ $revisi->user->nama ?? 'Pengguna' }}</strong>
+                                    @if ($revisi->keterangan)
+                                        <br>{{ $revisi->keterangan }}
+                                    @endif
+                                    @if (! empty($revisi->perubahan))
+                                        <br><small class="text-muted">
+                                            @foreach ($revisi->perubahan as $kolom => $nilai)
+                                                {{ $kolom }}@if (is_array($nilai)): {{ Str::limit((string) ($nilai[0] ?? ''), 40) }} &rarr; {{ Str::limit((string) ($nilai[1] ?? ''), 40) }} @endif;
+                                            @endforeach
+                                        </small>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            @endif
             <div class="box box-info">
                 <div class="box-body no-padding">
                     <div class='box-footer'>

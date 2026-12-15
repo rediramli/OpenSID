@@ -46,5 +46,6 @@ class Migrasi_rev
     public function up()
     {
         // shortcut_cache();
+        $this->runMigration('2026_12_15_000001_add_status_redaksi_to_artikel_table');
     }
 }

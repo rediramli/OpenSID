@@ -27,6 +27,7 @@
                     />
                     @endif
                     <x-hapus-button judul="Hapus Data Terpilih" confirmDelete="true" selectData="true" :url="'web/delete'" />
+                    <x-btn-button judul="Kalender Editorial" icon="fa fa-calendar" type="bg-purple" :url="ci_route('web.kalender')" />
                     @if (!in_array($cat, ['0', '-1', 'statis', 'agenda', 'keuangan']))
                         <x-hapus-button :judul="'Hapus Artikel Kategori '. $kategori" :confirmDelete="true" :selectData="false" visible="true" :url="'web/hapus/'.$cat" />
                     @endif
@@ -57,6 +58,7 @@
                                     <th nowrap>JUDUL</th>
                                     <th nowrap>HIT</th>
                                     <th width="15%" nowrap>DIPOSTING PADA</th>
+                                    <th nowrap>STATUS REDAKSI</th>
                                 </tr>
                             </thead>
                         </table>
@@ -123,9 +125,15 @@
                         searchable: false,
                         orderable: true
                     },
+                    {
+                        data: 'status_redaksi_tampil',
+                        searchable: false,
+                        orderable: false,
+                        class: 'padat'
+                    },
                 ],
                 order: [
-                    [5, 'desc']
+                    [6, 'desc']
                 ],
             });
 

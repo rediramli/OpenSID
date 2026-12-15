@@ -36,6 +36,7 @@
  */
 
 use App\Enums\StatusEnum;
+use App\Enums\StatusRedaksiEnum;
 use App\Enums\TampilanArtikelEnum;
 use App\Libraries\Checker;
 use App\Models\Agenda;
@@ -81,6 +82,13 @@ class Web extends Admin_Controller
         view('admin.web.artikel.index', $data);
     }
 
+    private function peranPengguna(): string
+    {
+        $slugGrup = UserGrup::where('id', ci_auth()->id_grup)->value('slug') ?? '';
+
+        return in_array($slugGrup, [UserGrup::ADMINISTRATOR, UserGrup::REDAKSI], true) ? 'editor' : 'penulis';
+    }
+
     public function datatables()
     {
         if ($this->input->is_ajax_request()) {
@@ -88,6 +96,7 @@ class Web extends Admin_Controller
             $cat       = $this->input->get('cat') ?? '-1';
             $canUpdate = can('u');
             $canDelete = can('h');
+            $peran     = $this->peranPengguna();
 
             return datatables()->of(Artikel::without(['comments', 'author', 'category'])->when($status != null, static fn ($q) => $q->whereEnabled($status))
                 ->when($cat !== null, static function ($q) use ($cat) {
@@ -111,7 +120,7 @@ class Web extends Admin_Controller
                     }
                 })
                 ->addIndexColumn()
-                ->addColumn('aksi', static function ($row): string {
+                ->addColumn('aksi', static function ($row) use ($peran): string {
                     $aksi      = '';
                     $isOpenKab = $row->config_id == null;
                     if ($row->bolehUbah()) {
@@ -148,6 +157,30 @@ class Web extends Admin_Controller
                                 'active' => $row->enabled,
                             ])->render();
 
+                            $statusRedaksi = $row->status_redaksi ?: StatusRedaksiEnum::dariEnabled($row->enabled);
+                            $tombolTransisi = static function (string $judul, string $icon, string $type, string $ke) use ($row): string {
+                                return View::make('admin.layouts.components.buttons.btn', [
+                                    'url'        => site_url("web/transisi/{$row->id}/{$ke}"),
+                                    'judul'      => $judul,
+                                    'icon'       => $icon,
+                                    'type'       => $type,
+                                    'buttonOnly' => true,
+                                ])->render();
+                            };
+
+                            if ($statusRedaksi === StatusRedaksiEnum::DRAF) {
+                                $aksi .= $tombolTransisi('Ajukan ke Editor', 'fa fa-share', 'bg-warning', StatusRedaksiEnum::DIPERIKSA_EDITOR);
+                            }
+
+                            if ($peran === 'editor' && $statusRedaksi === StatusRedaksiEnum::DIPERIKSA_EDITOR) {
+                                $aksi .= $tombolTransisi('Setujui', 'fa fa-check', 'bg-green', StatusRedaksiEnum::DISETUJUI);
+                                $aksi .= $tombolTransisi('Kembalikan ke Draf', 'fa fa-reply', 'bg-red', StatusRedaksiEnum::DRAF);
+                            }
+
+                            if ($peran === 'editor' && $statusRedaksi === StatusRedaksiEnum::DISETUJUI) {
+                                $aksi .= $tombolTransisi('Terbitkan', 'fa fa-bullhorn', 'bg-primary', StatusRedaksiEnum::TERBIT);
+                            }
+
                             if ($row->enabled == '1') {
                                 $aksi .= View::make('admin.layouts.components.buttons.btn', [
                                     'url'        => ci_route('web.lock.' . $row->kategori . '.headline', encrypt($row->id)),
@@ -179,9 +212,21 @@ class Web extends Admin_Controller
 
                     return $aksi;
                 })
+                ->addColumn('status_redaksi_tampil', static function ($row): string {
+                    $status = $row->status_redaksi ?: StatusRedaksiEnum::dariEnabled($row->enabled);
+                    $label  = StatusRedaksiEnum::valueOf($status) ?? $status;
+                    $warna  = match ($status) {
+                        StatusRedaksiEnum::TERBIT      => 'label-success',
+                        StatusRedaksiEnum::DISETUJUI   => 'label-primary',
+                        StatusRedaksiEnum::DIPERIKSA_EDITOR => 'label-warning',
+                        default                        => 'label-default',
+                    };
+
+                    return '<span class="label ' . $warna . '">' . e($label) . '</span>';
+                })
                 ->editColumn('hit', static fn ($row): string => hit($row->hit))
                 ->editColumn('tgl_upload', static fn ($row) => tgl_indo2($row->tgl_upload))
-                ->rawColumns(['aksi', 'ceklist'])
+                ->rawColumns(['aksi', 'ceklist', 'status_redaksi_tampil'])
                 ->make();
         }
 
@@ -204,6 +249,7 @@ class Web extends Admin_Controller
             }
 
             $data['artikel']     = $artikel->toArray();
+            $data['revisi_artikel'] = $artikel->revisi()->with('user:id,nama')->limit(10)->get();
             $data['form_action'] = ci_route('web.update.' . $cat, $id);
             $data['id']          = $id;
             $data['kategori']    = is_numeric($cat) && $cat > 0 ? ($artikel->category ? $artikel->category->toArray() : ['kategori' => '']) : ['kategori' => ''];
@@ -302,6 +348,8 @@ class Web extends Admin_Controller
 
         try {
             $artikel = Artikel::create($data);
+            $artikel->update(['status_redaksi' => StatusRedaksiEnum::dariEnabled($artikel->enabled)]);
+            $artikel->catatRevisi([], 'Artikel dibuat dengan status ' . $artikel->status_redaksi_label);
             if ($cat == AGENDA) {
                 $agenda               = $this->ambil_data_agenda($data);
                 $agenda['id_artikel'] = $artikel->id;
@@ -408,8 +456,24 @@ class Web extends Admin_Controller
             $data['link_dokumen'] = '';
         }
 
+        $perubahan = [];
+        foreach (['judul', 'id_kategori', 'enabled'] as $kolom) {
+            $lama = (string) ($artikel->{$kolom} ?? '');
+            $baru = (string) ($data[$kolom] ?? $lama);
+            if ($lama !== $baru) {
+                $perubahan[$kolom] = [$lama, $baru];
+            }
+        }
+        if (md5((string) $artikel->isi) !== md5((string) ($data['isi'] ?? ''))) {
+            $perubahan['isi'] = 'diperbarui';
+        }
+        $data['status_redaksi'] = $artikel->status_redaksi ?: StatusRedaksiEnum::dariEnabled($data['enabled'] ?? $artikel->enabled);
+
         try {
             $artikel->update($data);
+            if ($perubahan !== []) {
+                $artikel->catatRevisi($perubahan, 'Artikel diubah lewat form');
+            }
             if ($cat == AGENDA) {
                 $agenda = $this->ambil_data_agenda($data);
                 $id     = $data['id_agenda'];
@@ -507,6 +571,49 @@ class Web extends Admin_Controller
         redirect_with('sukses', 'Kategori artikel berhasil dirubah', ci_route('web', $redirect));
     }
 
+    public function transisi($id, $ke): void
+    {
+        isCan('u');
+
+        $artikel = Artikel::findOrFail($id);
+        $dari    = $artikel->status_redaksi ?: StatusRedaksiEnum::dariEnabled($artikel->enabled);
+        $peran   = $this->peranPengguna();
+
+        if (! $artikel->bolehUbah() || $artikel->config_id == null || ! StatusRedaksiEnum::transisiDiizinkan($dari, (string) $ke, $peran)) {
+            redirect_with('error', 'Transisi status artikel tidak diizinkan', $_SERVER['HTTP_REFERER'] ?? 'web');
+        }
+
+        $artikel->update([
+            'status_redaksi' => $ke,
+            'enabled'        => StatusRedaksiEnum::enabledUntuk($ke),
+        ]);
+        $artikel->catatRevisi(['status_redaksi' => [$dari, $ke]], 'Transisi status oleh ' . $peran);
+
+        redirect_with('success', 'Status artikel berubah menjadi ' . StatusRedaksiEnum::valueOf($ke), $_SERVER['HTTP_REFERER'] ?? 'web');
+    }
+
+    public function kalender(): void
+    {
+        isCan('b');
+
+        $data['terjadwal'] = Artikel::dinamis()
+            ->where('tgl_upload', '>', date('Y-m-d H:i:s'))
+            ->orderBy('tgl_upload')
+            ->get();
+
+        $data['antrean'] = Artikel::dinamis()
+            ->where('status_redaksi', StatusRedaksiEnum::DISETUJUI)
+            ->orderBy('tgl_upload')
+            ->get();
+
+        $data['sedang_diperiksa'] = Artikel::dinamis()
+            ->where('status_redaksi', StatusRedaksiEnum::DIPERIKSA_EDITOR)
+            ->orderBy('tgl_upload', 'desc')
+            ->get();
+
+        view('admin.web.artikel.kalender', $data);
+    }
+
     public function lock($cat, $column, $id = 0): void
     {
         isCan('u');
@@ -532,6 +639,17 @@ class Web extends Admin_Controller
                 break;
         }
         if (Artikel::gantiStatus(decrypt($id), $column, $onlyOne)) {
+            if ($column === 'enabled') {
+                $artikel = Artikel::find(decrypt($id));
+                if ($artikel) {
+                    $statusBaru = StatusRedaksiEnum::dariEnabled($artikel->enabled);
+                    if (($artikel->status_redaksi ?? '') !== $statusBaru) {
+                        $lama = $artikel->status_redaksi;
+                        $artikel->update(['status_redaksi' => $statusBaru]);
+                        $artikel->catatRevisi(['status_redaksi' => [$lama, $statusBaru]], 'Diubah lewat tombol aktif/nonaktif artikel');
+                    }
+                }
+            }
             redirect_with('success', 'Berhasil Ubah ' . $pesan, ci_route('web', $cat));
         }
 

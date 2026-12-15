@@ -37,6 +37,8 @@
 
 namespace App\Models;
 
+use App\Enums\StatusRedaksiEnum;
+
 use App\Libraries\UserAgent;
 use App\Traits\ConfigIdNull;
 use Carbon\Carbon;
@@ -95,6 +97,7 @@ class Artikel extends BaseModel
         'tipe',
         'id_kategori',
         'id_user',
+        'status_redaksi',
     ];
 
     /**
@@ -115,6 +118,7 @@ class Artikel extends BaseModel
      */
     protected $appends = [
         'url_slug',
+        'status_redaksi_label',
     ];
 
     protected $casts = [
@@ -411,6 +415,36 @@ class Artikel extends BaseModel
     public function getUrlSlugAttribute(): string
     {
         return site_url('artikel/' . Carbon::parse($this->tgl_upload)->format('Y/m/d') . '/' . $this->getRawOriginal('slug'));
+    }
+
+    public function revisi()
+    {
+        return $this->hasMany(ArtikelRevisi::class, 'artikel_id', 'id')->orderByDesc('created_at');
+    }
+
+    public function getStatusRedaksiLabelAttribute(): string
+    {
+        $status = $this->status_redaksi ?: StatusRedaksiEnum::dariEnabled($this->enabled);
+
+        return (string) (StatusRedaksiEnum::valueOf($status) ?? $status);
+    }
+
+    /**
+     * Catat riwayat perubahan artikel oleh pengguna yang sedang masuk.
+     */
+    public function catatRevisi(array $perubahan, ?string $keterangan = null): void
+    {
+        if ($perubahan === [] && $keterangan === null) {
+            return;
+        }
+
+        ArtikelRevisi::create([
+            'config_id'  => $this->config_id,
+            'artikel_id' => $this->id,
+            'user_id'    => ci_auth()->id ?? null,
+            'perubahan'  => $perubahan,
+            'keterangan' => $keterangan,
+        ]);
     }
 
     public function bolehUbah(): bool
