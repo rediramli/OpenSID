@@ -1265,6 +1265,11 @@ Route::group('keuangan', static function (): void {
         Route::get('/usulan_form/{id?}', 'Keuangan_perencanaan@usulanForm')->name('keuangan.perencanaan.usulan_form');
         Route::post('/usulan/simpan', 'Keuangan_perencanaan@usulanSimpan')->name('keuangan.perencanaan.usulan.simpan');
         Route::get('/usulan/hapus/{id}', 'Keuangan_perencanaan@usulanHapus')->name('keuangan.perencanaan.usulan.hapus');
+
+        Route::get('/rab/{usulan_id}', 'Keuangan_perencanaan@rab')->name('keuangan.perencanaan.rab');
+        Route::post('/rab/simpan', 'Keuangan_perencanaan@rabSimpan')->name('keuangan.perencanaan.rab.simpan');
+        Route::get('/rab/hapus/{id}', 'Keuangan_perencanaan@rabHapus')->name('keuangan.perencanaan.rab.hapus');
+        Route::get('/rab/ekspor/{usulan_id}', 'Keuangan_perencanaan@rabEkspor')->name('keuangan.perencanaan.rab.ekspor');
     });
 });
 // Keuangan > Input Data

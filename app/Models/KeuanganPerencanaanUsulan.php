@@ -63,6 +63,11 @@ class KeuanganPerencanaanUsulan extends BaseModel
         'keterangan',
     ];
 
+    public function rab()
+    {
+        return $this->hasMany(KeuanganPerencanaanRab::class, 'usulan_id', 'id');
+    }
+
     protected $casts = [
         'tahun'           => 'integer',
         'bidang'          => 'integer',

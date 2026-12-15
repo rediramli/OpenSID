@@ -40,6 +40,7 @@ use App\Enums\SumberDanaPerencanaanEnum;
 use App\Enums\StatusUsulanEnum;
 use App\Models\KeuanganPerencanaanPagu;
 use App\Models\KeuanganPerencanaanUsulan;
+use App\Models\KeuanganPerencanaanRab;
 use App\Services\KeuanganPerencanaanService;
 use Illuminate\Support\Facades\View;
 
@@ -217,6 +218,14 @@ class Keuangan_perencanaan extends Admin_Controller
                     'url' => 'keuangan/perencanaan/usulan_form/' . $row->id,
                 ])->render();
 
+                $aksi .= View::make('admin.layouts.components.buttons.btn', [
+                    'url'        => site_url('keuangan/perencanaan/rab/' . $row->id),
+                    'judul'      => 'RAB',
+                    'icon'       => 'fa fa-calculator',
+                    'type'       => 'bg-success',
+                    'buttonOnly' => true,
+                ])->render();
+
                 $aksi .= View::make('admin.layouts.components.buttons.hapus', [
                     'url'           => ci_route('keuangan.perencanaan.usulan.hapus', $row->id),
                     'confirmDelete' => true,
@@ -333,6 +342,102 @@ class Keuangan_perencanaan extends Admin_Controller
             ]);
         }
 
+        fclose($out);
+        exit;
+    }
+
+    public function rab($usulanId)
+    {
+        $usulan = KeuanganPerencanaanUsulan::findOrFail($usulanId);
+        $items  = KeuanganPerencanaanRab::where('usulan_id', $usulan->id)->orderBy('id')->get();
+        $total  = (int) $items->sum('jumlah');
+
+        return view('admin.keuangan.perencanaan.rab', [
+            'tab'       => 'usulan',
+            'usulan'    => $usulan,
+            'items'     => $items,
+            'total'     => $total,
+            'selisih'   => (int) $usulan->perkiraan_biaya - $total,
+            'bidang'    => BidangBelanjaEnum::all(),
+            'sumber_dana' => SumberDanaPerencanaanEnum::all(),
+            'status'    => StatusUsulanEnum::all(),
+        ]);
+    }
+
+    public function rabSimpan()
+    {
+        isCan('u');
+
+        $usulanId = (int) $this->input->post('usulan_id');
+        $usulan   = KeuanganPerencanaanUsulan::findOrFail($usulanId);
+        $rabId    = (int) $this->input->post('rab_id');
+
+        if (trim((string) $this->input->post('uraian')) === '') {
+            redirect_with('error', 'Uraian belanja wajib diisi', 'keuangan/perencanaan/rab/' . $usulanId);
+        }
+
+        $data = [
+            'usulan_id'     => $usulan->id,
+            'kode_rekening' => trim(strip_tags((string) $this->input->post('kode_rekening'))) ?: null,
+            'uraian'        => trim(strip_tags((string) $this->input->post('uraian'))),
+            'satuan'        => trim(strip_tags((string) $this->input->post('satuan'))) ?: null,
+            'volume'        => (float) str_replace(',', '.', str_replace('.', '', (string) $this->input->post('volume'))),
+            'harga_satuan'  => bilangan($this->input->post('harga_satuan')),
+            'keterangan'    => trim(strip_tags((string) $this->input->post('keterangan'))) ?: null,
+        ];
+
+        if ($rabId) {
+            $item = KeuanganPerencanaanRab::where('id', $rabId)->where('usulan_id', $usulan->id)->firstOrFail();
+            $item->update($data);
+            redirect_with('success', 'Berhasil Ubah RAB', 'keuangan/perencanaan/rab/' . $usulanId);
+        }
+
+        KeuanganPerencanaanRab::create($data);
+        redirect_with('success', 'Berhasil Tambah RAB', 'keuangan/perencanaan/rab/' . $usulanId);
+    }
+
+    public function rabHapus($id)
+    {
+        isCan('h');
+
+        $item = KeuanganPerencanaanRab::findOrFail($id);
+        $usulanId = $item->usulan_id;
+        $item->delete();
+
+        redirect_with('success', 'Berhasil Hapus RAB', 'keuangan/perencanaan/rab/' . $usulanId);
+    }
+
+    public function rabEkspor($usulanId)
+    {
+        $usulan = KeuanganPerencanaanUsulan::findOrFail($usulanId);
+        $items  = KeuanganPerencanaanRab::where('usulan_id', $usulan->id)->orderBy('id')->get();
+
+        $filename = 'rab-usulan-' . $usulan->id . '-tahun-' . $usulan->tahun . '.csv';
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['RAB Usulan Kegiatan Tahun ' . $usulan->tahun]);
+        fputcsv($out, ['Nama Kegiatan', $usulan->nama_kegiatan]);
+        fputcsv($out, ['Bidang', BidangBelanjaEnum::valueOf($usulan->bidang) ?? '-']);
+        fputcsv($out, ['Lokasi', $usulan->lokasi]);
+        fputcsv($out, []);
+        fputcsv($out, ['Kode Rekening', 'Uraian', 'Satuan', 'Volume', 'Harga Satuan', 'Jumlah', 'Keterangan']);
+
+        foreach ($items as $item) {
+            fputcsv($out, [
+                $item->kode_rekening,
+                $item->uraian,
+                $item->satuan,
+                $item->volume,
+                $item->harga_satuan,
+                $item->jumlah,
+                $item->keterangan,
+            ]);
+        }
+
+        fputcsv($out, ['', '', '', '', 'Total', (int) $items->sum('jumlah'), '']);
         fclose($out);
         exit;
     }

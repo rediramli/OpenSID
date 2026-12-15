@@ -47,6 +47,7 @@ class Migrasi_rev
     {
         // shortcut_cache();
         $this->runMigration('2026_12_12_000000_create_keuangan_perencanaan_tables');
+        $this->runMigration('2026_12_16_000001_create_keuangan_perencanaan_rab_table');
         $this->tambahModulPerencanaan();
     }
 
