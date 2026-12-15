@@ -36,6 +36,7 @@
  */
 
 use App\Traits\Migrator;
+use Illuminate\Support\Facades\DB;
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
@@ -46,5 +47,28 @@ class Migrasi_rev
     public function up()
     {
         // shortcut_cache();
+        $this->runMigration('2026_12_16_000001_create_tindakan_table');
+        $this->tambahModulTindakan();
+    }
+
+    public function tambahModulTindakan(): void
+    {
+        $configId = identitas('id');
+
+        if (! DB::table('setting_modul')->where('config_id', $configId)->where('slug', 'tindakan-hari-ini')->exists()) {
+            $this->createModul([
+                'modul'      => 'Tindakan Hari Ini',
+                'slug'       => 'tindakan-hari-ini',
+                'url'        => 'tindakan',
+                'aktif'      => 1,
+                'ikon'       => 'fa-bell-o',
+                'urut'       => 99,
+                'level'      => 2,
+                'hidden'     => 0,
+                'ikon_kecil' => 'fa-bell-o',
+                'parent_slug' => 'info-desa',
+                'config_id'  => $configId,
+            ]);
+        }
     }
 }

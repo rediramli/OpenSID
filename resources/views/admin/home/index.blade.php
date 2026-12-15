@@ -31,6 +31,8 @@
 @section('content')
     @include('admin.layouts.components.notifikasi')
 
+    @include('admin.home.tindakan')
+
     @include('admin.home.saas')
 
     @include('admin.home.premium')

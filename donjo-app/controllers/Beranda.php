@@ -38,6 +38,8 @@
 use App\Libraries\Release;
 use App\Libraries\Saas;
 use App\Models\Shortcut;
+use App\Models\Tindakan;
+use App\Services\TindakanService;
 use Modules\Pelanggan\Services\CekService;
 use Modules\Pelanggan\Services\PelangganService;
 
@@ -67,7 +69,14 @@ class Beranda extends Admin_Controller
             $notif_percobaan = PelangganService::statusPercobaan();
         }
 
+        try {
+            app(TindakanService::class)->generasikan();
+        } catch (\Throwable $e) {
+            log_message('error', 'Gagal generate tindakan: ' . $e->getMessage());
+        }
+
         $data = [
+            'tindakan_aktif'  => Tindakan::with('pic:id,nama')->aktif()->orderByRaw("CASE prioritas WHEN 'tinggi' THEN 0 WHEN 'sedang' THEN 1 ELSE 2 END")->orderBy('created_at')->limit(5)->get(),
             'rilis'           => $this->getUpdate(),
             'shortcut'        => Shortcut::querys()['data'],
             'saas'            => Saas::peringatan(),

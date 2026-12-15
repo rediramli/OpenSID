@@ -59,6 +59,7 @@ class CreateGrupAksesService
                 '*' => 7,
             ],
             'kontributor' => [
+                'tindakan-hari-ini' => 3,
                 'admin-web' => 0,
                 'artikel'   => 3,
                 'komentar'  => 3,
@@ -66,6 +67,7 @@ class CreateGrupAksesService
                 'slider'    => 3,
             ],
             'redaksi' => [
+                'tindakan-hari-ini' => 3,
                 'admin-web'      => 0,
                 'artikel'        => 3,
                 'widget'         => 3,

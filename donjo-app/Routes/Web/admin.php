@@ -66,6 +66,14 @@ Route::group('siteman', static function (): void {
 Route::get('main', 'Main@index');
 
 // Notifikasi (Database Notifications)
+Route::group('tindakan', static function (): void {
+    Route::get('/', 'Tindakan@index')->name('tindakan.index');
+    Route::post('/tugaskan/{id}', 'Tindakan@tugaskan')->name('tindakan.tugaskan');
+    Route::get('/kerjakan/{id}', 'Tindakan@kerjakan')->name('tindakan.kerjakan');
+    Route::post('/tunda/{id}', 'Tindakan@tunda')->name('tindakan.tunda');
+    Route::post('/selesai/{id}', 'Tindakan@selesai')->name('tindakan.selesai');
+});
+
 Route::group('notifikasi', static function (): void {
     Route::get('/', 'NotifikasiController@index')->name('notifikasi.index');
     Route::get('/datatables', 'NotifikasiController@datatables')->name('notifikasi.datatables');
