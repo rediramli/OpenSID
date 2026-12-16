@@ -172,6 +172,35 @@ class EstimasiDesilService
     }
 
     /**
+     * Ringkasan jumlah KK per desil estimasi (1-10) beserta persennya,
+     * untuk tabel statistik yang angkanya dapat diklik (#12129).
+     *
+     * @param  array<int, array{desil_estimasi?: int}>  $hasil  Keluaran hitungDesil().
+     * @return array<int, array{desil: int, jumlah: int, persen: float}>
+     */
+    public static function ringkasanPerDesil(array $hasil): array
+    {
+        $ringkasan = [];
+        $total = count($hasil);
+
+        for ($desil = 1; $desil <= 10; $desil++) {
+            $jumlah = 0;
+            foreach ($hasil as $item) {
+                if ((int) ($item['desil_estimasi'] ?? 0) === $desil) {
+                    $jumlah++;
+                }
+            }
+            $ringkasan[] = [
+                'desil' => $desil,
+                'jumlah' => $jumlah,
+                'persen' => $total > 0 ? round($jumlah / $total * 100, 2) : 0.0,
+            ];
+        }
+
+        return $ringkasan;
+    }
+
+    /**
      * Petakan baris dtks + anggota + data penduduk terkait ke jawaban
      * terstruktur untuk hitungSkor(). Kode kd_* mengikuti pilihan
      * Regsosek2022kEnum (bagian 3 perumahan, bagian 4 anggota, bagian 5 aset).

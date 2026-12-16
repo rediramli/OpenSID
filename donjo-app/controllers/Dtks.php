@@ -359,8 +359,18 @@ class Dtks extends Admin_Controller
     {
         isCan('b');
 
+        $semua = $this->hitungEstimasiDesil();
+        $desilTerpilih = (int) $this->input->get('desil');
+        $hasil = $semua;
+
+        if ($desilTerpilih >= 1 && $desilTerpilih <= 10) {
+            $hasil = array_values(array_filter($semua, static fn (array $item): bool => (int) $item['desil_estimasi'] === $desilTerpilih));
+        }
+
         return view('admin.dtks.estimasi_desil', [
-            'hasil' => $this->hitungEstimasiDesil(),
+            'hasil' => $hasil,
+            'ringkasan' => EstimasiDesilService::ringkasanPerDesil($semua),
+            'desil_terpilih' => $desilTerpilih,
         ]);
     }
 

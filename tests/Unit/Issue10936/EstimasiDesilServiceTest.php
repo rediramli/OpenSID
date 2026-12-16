@@ -88,6 +88,31 @@ class EstimasiDesilServiceTest extends TestCase
         $this->assertSame(6, $hasil[1]['desil_estimasi']);
     }
 
+    public function test_ringkasan_per_desil_menghitung_jumlah_dan_persen(): void
+    {
+        $hasil = [];
+        for ($i = 1; $i <= 20; $i++) {
+            $hasil[] = ['kk_id' => $i, 'skor' => (float) $i];
+        }
+        $hasil = EstimasiDesilService::hitungDesil($hasil);
+
+        $ringkasan = EstimasiDesilService::ringkasanPerDesil($hasil);
+
+        $this->assertCount(10, $ringkasan);
+        $this->assertSame(2, $ringkasan[0]['jumlah']);
+        $this->assertSame(10.0, $ringkasan[0]['persen']);
+        $this->assertSame(20, array_sum(array_column($ringkasan, 'jumlah')));
+    }
+
+    public function test_ringkasan_per_desil_kosong(): void
+    {
+        $ringkasan = EstimasiDesilService::ringkasanPerDesil([]);
+
+        $this->assertCount(10, $ringkasan);
+        $this->assertSame(0, $ringkasan[0]['jumlah']);
+        $this->assertSame(0.0, $ringkasan[0]['persen']);
+    }
+
     public function test_pemetaan_dari_kode_dtks(): void
     {
         $data = EstimasiDesilService::dariDataDtks([
