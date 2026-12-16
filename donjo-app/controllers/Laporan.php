@@ -38,6 +38,7 @@
 use App\Models\LogPenduduk;
 use App\Models\Pamong;
 use App\Repositories\LaporanPendudukRepository;
+use App\Services\PerkembanganPendudukService;
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
@@ -108,6 +109,33 @@ class Laporan extends Admin_Controller
         $dataPenduduk               = LaporanPendudukRepository::dataPenduduk($data['tahun'], $data['bulan']);
 
         view('admin.laporan.bulanan', array_merge($data, $dataPenduduk));
+    }
+
+    /**
+     * Laporan Perkembangan: seri bulanan dalam rentang periode pilihan
+     * dengan baris Jumlah di bawahnya (#12091). Awal dan Akhir tidak
+     * dijumlahkan, lihat PerkembanganPendudukService::totalPeriode().
+     */
+    public function perkembangan(): void
+    {
+        $tahunSekarang = (int) date('Y');
+
+        $data = [
+            'bulan_mulai'    => (int) ($this->input->get('bulan_mulai') ?: 1),
+            'tahun_mulai'    => (int) ($this->input->get('tahun_mulai') ?: $tahunSekarang),
+            'bulan_selesai'  => (int) ($this->input->get('bulan_selesai') ?: date('n')),
+            'tahun_selesai'  => (int) ($this->input->get('tahun_selesai') ?: $tahunSekarang),
+            'tahun_lengkap'  => (int) date('Y', strtotime((string) (LogPenduduk::min('tgl_lapor') ?? '2000-01-01'))),
+        ];
+
+        $seri = PerkembanganPendudukService::seriPeriode(
+            $data['bulan_mulai'],
+            $data['tahun_mulai'],
+            $data['bulan_selesai'],
+            $data['tahun_selesai']
+        );
+
+        view('admin.laporan.perkembangan', array_merge($data, $seri));
     }
 
     public function dialog(string $aksi = 'cetak'): void

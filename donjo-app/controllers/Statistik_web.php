@@ -41,6 +41,7 @@ use App\Models\Bantuan;
 use App\Models\PendudukSaja;
 use App\Repositories\StatistikRepository;
 use App\Services\LaporanPenduduk;
+use App\Services\PerkembanganPendudukService;
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
@@ -165,6 +166,31 @@ class Statistik_web extends Web_Controller
         $data['individu'] = PendudukSaja::find($id_kepala);
 
         $this->load->view('gis/kadus/', $data);
+    }
+
+    /**
+     * Data Perkembangan untuk halaman web: tabel bulanan yang sama dengan
+     * admin, termasuk baris Jumlahnya (#12091).
+     */
+    public function perkembangan(): void
+    {
+        $tahunSekarang = (int) date('Y');
+
+        $data = [
+            'bulan_mulai'   => (int) ($this->input->get('bulan_mulai') ?: 1),
+            'tahun_mulai'   => (int) ($this->input->get('tahun_mulai') ?: $tahunSekarang),
+            'bulan_selesai' => (int) ($this->input->get('bulan_selesai') ?: date('n')),
+            'tahun_selesai' => (int) ($this->input->get('tahun_selesai') ?: $tahunSekarang),
+        ];
+
+        $seri = PerkembanganPendudukService::seriPeriode(
+            $data['bulan_mulai'],
+            $data['tahun_mulai'],
+            $data['bulan_selesai'],
+            $data['tahun_selesai']
+        );
+
+        view('web.statistik.perkembangan', array_merge($data, $seri));
     }
 
     private function get_data_stat(array &$data, $lap): void

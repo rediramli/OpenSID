@@ -497,6 +497,7 @@ Route::group('laporan', static function (): void {
     Route::get('/dialog/{aksi}', 'Laporan@dialog')->name('laporan.dialog');
     Route::post('/cetak/{cetak}', 'Laporan@cetak')->name('laporan.cetak');
     Route::post('/bulan', 'Laporan@bulan')->name('laporan.bulan');
+    Route::get('/perkembangan', 'Laporan@perkembangan')->name('laporan.perkembangan');
     Route::get('/detail_penduduk/{rincian}/{tipe}', 'Laporan@detail_penduduk')->name('laporan.detail_penduduk');
     Route::get('/detail_dialog/{aksi?}/{rincian?}/{tipe?}', 'Laporan@detail_dialog')->name('laporan.detail_dialog');
     Route::post('/detail_cetak/{aksi?}/{rincian?}/{tipe?}', 'Laporan@detail_cetak')->name('laporan.detail_cetak');
