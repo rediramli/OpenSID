@@ -1904,6 +1904,138 @@ $(document).ready(function () {
   return false;
 });
 
+// Grid koordinat untuk peta hasil cetak (#4398).
+// Garis grid mengikuti batas peta yang dicetak. Jarak antar garis dipilih
+// dari daftar langkah yang rapi supaya jumlah garisnya tidak kepadatan.
+function langkahGridPeta(lebarDerajat) {
+  var langkahTersedia = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5];
+  var target = Math.abs(lebarDerajat) / 6;
+
+  for (var i = 0; i < langkahTersedia.length; i++) {
+    if (langkahTersedia[i] >= target) {
+      return langkahTersedia[i];
+    }
+  }
+
+  return 5;
+}
+
+// Nilai-nilai garis grid di antara min dan max dengan langkah tertentu.
+function garisGridPeta(min, max, langkah) {
+  var hasil = [];
+  var mulai = Math.ceil(min / langkah);
+  var akhir = Math.floor(max / langkah);
+
+  for (var i = mulai; i <= akhir; i++) {
+    hasil.push(Math.round(i * langkah * 1000000) / 1000000);
+  }
+
+  return hasil;
+}
+
+// Format koordinat derajat desimal menjadi derajat, menit, detik.
+// Contoh bujur 106.816666 -> 106°49'00" BT, lintang -6.2 -> 6°12'00" LS.
+function formatKoordinatPeta(derajat, jenis) {
+  var arah = jenis === 'bujur' ? (derajat < 0 ? 'BB' : 'BT') : derajat < 0 ? 'LS' : 'LU';
+  var absolut = Math.abs(derajat);
+  var derajatInt = Math.floor(absolut);
+  var menitFloat = (absolut - derajatInt) * 60;
+  var menitInt = Math.floor(menitFloat);
+  var detik = Math.round((menitFloat - menitInt) * 60);
+
+  if (detik === 60) {
+    detik = 0;
+    menitInt++;
+  }
+  if (menitInt === 60) {
+    menitInt = 0;
+    derajatInt++;
+  }
+
+  var pad = function (nilai) {
+    return ('0' + nilai).slice(-2);
+  };
+
+  return derajatInt + '°' + pad(menitInt) + "'" + pad(detik) + '" ' + arah;
+}
+
+// Tambahkan grid koordinat ke peta cetak. Mengembalikan layer grup gridnya.
+function tambahGridCetak(petaCetak, batasCetak) {
+  if (!petaCetak || typeof petaCetak.getBounds !== 'function') {
+    return null;
+  }
+
+  var batas = batasCetak && batasCetak.isValid && batasCetak.isValid() ? batasCetak : petaCetak.getBounds();
+
+  if (!batas || !batas.isValid()) {
+    return null;
+  }
+
+  if (!document.getElementById('grid-label-peta-style')) {
+    var style = document.createElement('style');
+    style.id = 'grid-label-peta-style';
+    style.textContent =
+      '.grid-label-peta { font-size: 10px; color: #333; background: rgba(255,255,255,.8); padding: 0 2px;' +
+      ' white-space: nowrap; text-align: center; border: none; box-shadow: none; }';
+    document.head.appendChild(style);
+  }
+
+  var langkahBujur = langkahGridPeta(batas.getEast() - batas.getWest());
+  var langkahLintang = langkahGridPeta(batas.getNorth() - batas.getSouth());
+  var grup = L.layerGroup();
+  var gayaGaris = {
+    color: '#555555',
+    weight: 0.6,
+    opacity: 0.55,
+    dashArray: '4 4',
+    interactive: false,
+  };
+
+  garisGridPeta(batas.getWest(), batas.getEast(), langkahBujur).forEach(function (bujur) {
+    L.polyline(
+      [
+        [batas.getSouth(), bujur],
+        [batas.getNorth(), bujur],
+      ],
+      gayaGaris
+    ).addTo(grup);
+
+    L.marker([batas.getSouth(), bujur], {
+      icon: L.divIcon({
+        className: 'grid-label-peta',
+        html: formatKoordinatPeta(bujur, 'bujur'),
+        iconSize: [76, 14],
+        iconAnchor: [38, 14],
+      }),
+      interactive: false,
+    }).addTo(grup);
+  });
+
+  garisGridPeta(batas.getSouth(), batas.getNorth(), langkahLintang).forEach(function (lintang) {
+    L.polyline(
+      [
+        [lintang, batas.getWest()],
+        [lintang, batas.getEast()],
+      ],
+      gayaGaris
+    ).addTo(grup);
+
+    L.marker([lintang, batas.getWest()], {
+      icon: L.divIcon({
+        className: 'grid-label-peta',
+        html: formatKoordinatPeta(lintang, 'lintang'),
+        iconSize: [76, 14],
+        iconAnchor: [4, 7],
+      }),
+      interactive: false,
+    }).addTo(grup);
+  });
+
+  grup.addTo(petaCetak);
+
+  return grup;
+}
+
 //Cetak Peta ke PNG
 function cetakPeta(layerpeta) {
   L.control
@@ -1932,8 +2064,23 @@ function cetakPeta(layerpeta) {
     }
   );
 
+  // Batas halaman cetak disimpan dari PrePrint karena PrintStart terjadi
+  // sebelum peta cetak menyelesaikan pasang batas halamannya (#4398).
+  var batasCetak = null;
+
+  layerpeta.on('browser-pre-print', function(e) {
+    batasCetak = e.pageBounds || null;
+  });
+
   // Ensure street name labels are visible during print/export
   layerpeta.on('browser-print-start', function(e) {
+    // Lengkapi peta hasil cetak dengan grid koordinat (#4398).
+    try {
+      tambahGridCetak(e.printMap, batasCetak);
+    } catch (e) {
+      console.warn('Error adding coordinate grid to printed map:', e);
+    }
+
     try {
       // Make sure text path labels remain visible in print
       e.printMap.eachLayer(function(layer) {
