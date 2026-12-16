@@ -42,6 +42,7 @@ use App\Enums\StatusEnum;
 use App\Exports\SuratLayananExport;
 use App\Libraries\TinyMCE;
 use App\Libraries\TinyMCE\KodeIsianPendudukLuar;
+use App\Enums\LokasiTteEnum;
 use App\Libraries\TinyMCE\TteLampiran;
 use App\Models\AliasKodeIsian;
 use App\Models\FormatSurat;
@@ -564,7 +565,7 @@ class Surat_master extends Admin_Controller
 
             // Ubah jadi format pdf (termasuk penanda TTE sesuai opsi tampilan)
             $isi_cetak = TteLampiran::siapkanIsiSurat($isi_cetak, $this->request);
-            $isi_cetak = $this->tinymce->formatPdf($this->request['header'], $this->request['footer'], $isi_cetak, false, TteLampiran::tampil($this->request));
+            $isi_cetak = $this->tinymce->formatPdf($this->request['header'], $this->request['footer'], $isi_cetak, false, TteLampiran::tampilUtama($this->request));
 
             if ($this->request['margin_global'] == 1) {
                 $margins = setting('surat_margin_cm_to_mm');
@@ -857,6 +858,7 @@ class Surat_master extends Admin_Controller
             'lampiran'                 => is_array($request['lampiran']) ? implode(',', $request['lampiran']) : $request['lampiran'],
             'lampiran_tte'             => is_array($request['lampiran_tte'] ?? null) ? implode(',', $request['lampiran_tte']) : (string) ($request['lampiran_tte'] ?? ''),
             'tte_tampil'               => (int) ($request['tte_tampil'] ?? 0),
+            'tte_lokasi'               => in_array($request['tte_lokasi'] ?? null, array_keys(LokasiTteEnum::all()), true) ? $request['tte_lokasi'] : LokasiTteEnum::UTAMA,
             'header'                   => (int) $request['header'],
             'footer'                   => (int) $request['footer'],
             'format_nomor'             => $request['format_nomor'],
@@ -899,6 +901,7 @@ class Surat_master extends Admin_Controller
                 'lampiran'            => $item['lampiran'],
                 'lampiran_tte'        => $item['lampiran_tte'] ?? '',
                 'tte_tampil'          => (int) ($item['tte_tampil'] ?? 0),
+                'tte_lokasi'          => in_array($item['tte_lokasi'] ?? null, array_keys(LokasiTteEnum::all()), true) ? $item['tte_lokasi'] : LokasiTteEnum::UTAMA,
                 'kunci'               => $item['kunci'] ? StatusEnum::YA : StatusEnum::TIDAK,
                 'favorit'             => $item['favorit'] ? StatusEnum::YA : StatusEnum::TIDAK,
                 'jenis'               => FormatSurat::TINYMCE_DESA, // Surat yang diimpor selalu jenis surat desa

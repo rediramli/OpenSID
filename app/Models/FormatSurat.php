@@ -161,6 +161,7 @@ class FormatSurat extends BaseModel
         'lampiran',
         'lampiran_tte',
         'tte_tampil',
+        'tte_lokasi',
         'kunci',
         'favorit',
         'jenis',

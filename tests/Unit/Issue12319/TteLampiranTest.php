@@ -24,6 +24,7 @@
 
 namespace Tests\Unit\Issue12319;
 
+use App\Enums\LokasiTteEnum;
 use App\Enums\TampilTteEnum;
 use App\Libraries\TinyMCE\TteLampiran;
 use PHPUnit\Framework\TestCase;
@@ -67,6 +68,38 @@ class TteLampiranTest extends TestCase
 
         $this->assertStringContainsString(TteLampiran::MARKER, $hasil);
         $this->assertStringContainsString('</div></page>', $hasil);
+    }
+
+    public function test_lokasi_default_dari_lampiran_tte(): void
+    {
+        $this->assertSame(LokasiTteEnum::UTAMA, TteLampiran::lokasi(['tte_tampil' => 1]));
+        $this->assertSame(LokasiTteEnum::KEDUANYA, TteLampiran::lokasi(['tte_tampil' => 1, 'lampiran_tte' => 'F-1.15']));
+        $this->assertSame(LokasiTteEnum::LAMPIRAN, TteLampiran::lokasi(['tte_tampil' => 1, 'tte_lokasi' => 'lampiran']));
+        $this->assertSame(LokasiTteEnum::UTAMA, TteLampiran::lokasi(['tte_tampil' => 1, 'tte_lokasi' => 'ngawur']));
+        $this->assertSame(LokasiTteEnum::UTAMA, TteLampiran::lokasi([]));
+    }
+
+    public function test_tampil_utama_dan_lampiran_mengikuti_lokasi(): void
+    {
+        $hanyaLampiran = ['tte_tampil' => TampilTteEnum::SEMUA_HALAMAN, 'tte_lokasi' => 'lampiran'];
+        $this->assertSame(TampilTteEnum::TIDAK, TteLampiran::tampilUtama($hanyaLampiran));
+        $this->assertSame(TampilTteEnum::SEMUA_HALAMAN, TteLampiran::tampilLampiran($hanyaLampiran));
+
+        $hanyaUtama = ['tte_tampil' => TampilTteEnum::SEMUA_HALAMAN, 'tte_lokasi' => 'utama'];
+        $this->assertSame(TampilTteEnum::SEMUA_HALAMAN, TteLampiran::tampilUtama($hanyaUtama));
+        $this->assertSame(TampilTteEnum::TIDAK, TteLampiran::tampilLampiran($hanyaUtama));
+
+        $keduanya = ['tte_tampil' => TampilTteEnum::HALAMAN_AWAL, 'tte_lokasi' => 'keduanya'];
+        $this->assertSame(TampilTteEnum::HALAMAN_AWAL, TteLampiran::tampilUtama($keduanya));
+        $this->assertSame(TampilTteEnum::HALAMAN_AWAL, TteLampiran::tampilLampiran($keduanya));
+    }
+
+    public function test_surat_utama_tanpa_tte_bila_hanya_lampiran(): void
+    {
+        $isi = '<p>tanda tangan</p>[qr_bsre]';
+        $format = ['tte_tampil' => TampilTteEnum::HALAMAN_AWAL, 'tte_lokasi' => 'lampiran'];
+
+        $this->assertSame('<p>tanda tangan</p>', TteLampiran::siapkanIsiSurat($isi, $format));
     }
 
     public function test_penanda_surat_utama_dihapus_sesuai_opsi(): void

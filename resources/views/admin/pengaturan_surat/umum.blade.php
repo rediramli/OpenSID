@@ -5,6 +5,7 @@
     @php
         $tteTampil = (int) ($suratMaster->tte_tampil ?? 0);
         $lampiranTte = array_filter(explode(',', (string) ($suratMaster->lampiran_tte ?? '')));
+        $tteLokasi = $suratMaster->tte_lokasi ?: (! empty($lampiranTte) ? 'keduanya' : 'utama');
     @endphp
 
     <div class="box-body form-horizontal">
@@ -195,6 +196,22 @@
                     @endforeach
                 </select>
             </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Lokasi TTE</label>
+            <div class="btn-group col-xs-12 col-sm-8" data-toggle="buttons">
+                <label id="llt1" for="ilt1" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active($tteLokasi == 'utama')">
+                    <input id="ilt1" type="radio" name="tte_lokasi" class="form-check-input" value="utama" @checked($tteLokasi == 'utama') autocomplete="off">Surat Utama Saja
+                </label>
+                <label id="llt2" for="ilt2" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active($tteLokasi == 'lampiran')">
+                    <input id="ilt2" type="radio" name="tte_lokasi" class="form-check-input" value="lampiran" @checked($tteLokasi == 'lampiran') autocomplete="off">Lampiran Saja
+                </label>
+                <label id="llt3" for="ilt3" class="tipe btn btn-info btn-sm col-xs-12 col-sm-6 col-lg-3 form-check-label @active($tteLokasi == 'keduanya')">
+                    <input id="ilt3" type="radio" name="tte_lokasi" class="form-check-input" value="keduanya" @checked($tteLokasi == 'keduanya') autocomplete="off">Keduanya
+                </label>
+            </div>
+            <p class="help-block col-sm-7 col-sm-offset-3">Contoh lampiran saja: pengantar KTP dengan lampiran F-1.21, yang diajukan ke kecamatan hanya lampirannya.</p>
         </div>
 
         <div class="form-group">

@@ -743,7 +743,7 @@ class TinyMCE
 
         $surat         = $data['surat'];
         $lampiran_list = $input['lampiran'] ?? [];
-        $tampilTte     = TteLampiran::tampil($surat);
+        $tampilTte     = TteLampiran::tampilLampiran($surat);
 
         // Handle predefined formats
         if (isset($input['gunakan_format'])) {
@@ -935,7 +935,7 @@ class TinyMCE
         $cetak['id_pend'] = $surat->id_pend;
 
         $isi_cetak = TteLampiran::siapkanIsiSurat($surat->isi_surat, $cetak['surat']);
-        if (TteLampiran::tampil($cetak['surat']) === TampilTteEnum::SEMUA_HALAMAN) {
+        if (TteLampiran::tampilUtama($cetak['surat']) === TampilTteEnum::SEMUA_HALAMAN) {
             $isi_cetak = TteLampiran::tambahMarkerHeader($isi_cetak);
         }
         $isi_cetak = str_replace('[qr_bsre]', $tagTTE, $isi_cetak);

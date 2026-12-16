@@ -37,6 +37,7 @@
 
 namespace App\Libraries\TinyMCE;
 
+use App\Enums\LokasiTteEnum;
 use App\Enums\TampilTteEnum;
 
 defined('BASEPATH') || exit('No direct script access allowed');
@@ -87,9 +88,46 @@ class TteLampiran
             : TampilTteEnum::TIDAK;
     }
 
+    /** Lokasi TTE yang dipilih untuk format surat ini. */
+    public static function lokasi($formatSurat): string
+    {
+        if (! self::mendukung($formatSurat)) {
+            return LokasiTteEnum::UTAMA;
+        }
+
+        $lokasi = (string) ($formatSurat['tte_lokasi'] ?? '');
+
+        if (in_array($lokasi, array_keys(LokasiTteEnum::all()), true)) {
+            return $lokasi;
+        }
+
+        // Format lama yang lampirannya sudah di-TTE dianggap keduanya.
+        return self::daftarLampiran($formatSurat) !== [] ? LokasiTteEnum::KEDUANYA : LokasiTteEnum::UTAMA;
+    }
+
+    /** Opsi tampilan TTE khusus surat utama (tidak tampil bila hanya lampiran). */
+    public static function tampilUtama($formatSurat): int
+    {
+        return self::lokasi($formatSurat) === LokasiTteEnum::LAMPIRAN
+            ? TampilTteEnum::TIDAK
+            : self::tampil($formatSurat);
+    }
+
+    /** Opsi tampilan TTE khusus lampiran (tidak tampil bila hanya surat utama). */
+    public static function tampilLampiran($formatSurat): int
+    {
+        return self::lokasi($formatSurat) === LokasiTteEnum::UTAMA
+            ? TampilTteEnum::TIDAK
+            : self::tampil($formatSurat);
+    }
+
     public static function gunakanTte($formatSurat, string $lampiran): bool
     {
         if (! function_exists('setting') || setting('tte') != 1) {
+            return false;
+        }
+
+        if (self::lokasi($formatSurat) === LokasiTteEnum::UTAMA) {
             return false;
         }
 
@@ -138,7 +176,7 @@ class TteLampiran
             return $isi;
         }
 
-        $tampil = self::tampil($formatSurat);
+        $tampil = self::tampilUtama($formatSurat);
 
         if ($tampil === TampilTteEnum::TIDAK || $tampil === TampilTteEnum::SEMUA_HALAMAN) {
             return str_replace('[qr_bsre]', '', $isi);
