@@ -106,5 +106,14 @@ return [
             'modul' => 'data-tamu',
             'query' => 'status=' . Modules\BukuTamu\Models\TamuModel::BARU,
         ],
+
+        'kejadian_bencana' => [
+            'slug'  => 'kejadian_bencana',
+            'label' => 'Kejadian Bencana',
+            'icon'  => 'fa-exclamation-triangle',
+            'color' => '#e74c3c',
+            'route' => 'kejadian_bencana',
+            'modul' => 'data-kejadian-bencana',
+        ],
     ],
 ];

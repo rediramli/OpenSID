@@ -134,6 +134,12 @@ Route::group('internal_api', ['namespace' => 'internal_api'], static function ()
         Route::get('jawaban', 'Analisis@jawaban')->name('api.analisis.jawaban');
     });
 
+    // Kejadian Bencana (issue #12436) - dikonsumsi OpenKab/OpenDK, dijaga token + toggle desa
+    Route::group('kejadian-bencana', static function (): void {
+        Route::get('/', 'KejadianBencana@index')->name('api.kejadian-bencana');
+        Route::get('/{id}', 'KejadianBencana@detail')->name('api.kejadian-bencana.detail');
+    });
+
     // Rute untuk PPID
     Route::get('ppid', 'Api_informasi_publik@ppid');
 });

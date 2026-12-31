@@ -1,0 +1,22 @@
+{
+	"name": "opensid-modules/kejadian-bencana",
+	"description": "Modul Kejadian Bencana untuk OpenSID",
+	"license": "GPL-3.0-or-later",
+	"type": "library",
+	"keywords": [
+		"kejadian-bencana",
+		"modules",
+		"opensid"
+	],
+	"require": {
+		"php": "^8.1"
+	},
+	"require-dev": {
+		"mikey179/vfsstream": "1.1.*"
+	},
+	"minimum-stability": "dev",
+	"prefer-stable": true,
+	"config": {
+		"sort-packages": true
+	}
+}

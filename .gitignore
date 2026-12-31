@@ -89,6 +89,8 @@ Modules/*
 !Modules/Lapak/**
 !Modules/Pelanggan/
 !Modules/Pelanggan/**
+!Modules/KejadianBencana/
+!Modules/KejadianBencana/**
 
 # Do not ignore specific files
 !Modules/.gitkeep

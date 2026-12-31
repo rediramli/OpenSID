@@ -1,0 +1,13 @@
+{
+    "name": "KejadianBencana",
+    "alias": "Modul Kejadian Bencana",
+    "description": "Modul pencatatan kejadian bencana desa untuk dilaporkan ke kecamatan/kabupaten (OpenKab/OpenDK) - issue #12436",
+    "keywords": [
+        "bencana",
+        "kebencanaan"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": [],
+    "version": "1.0.0"
+}
