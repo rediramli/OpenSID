@@ -86,7 +86,7 @@ class KejadianBencanaTransformer extends TransformerAbstract
                 ])->values()
                 : [],
             'riwayat'          => $kejadian->relationLoaded('riwayat')
-                ? $kejadian->riwayat->map(static fn ($riwayat) => [
+                ? $kejadian->riwayat->map(fn ($riwayat) => [
                     'id'               => $riwayat->id,
                     'status'           => $riwayat->status,
                     'status_label'     => $riwayat->status_label,
