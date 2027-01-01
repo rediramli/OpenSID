@@ -145,6 +145,13 @@ Route::group('', ['namespace' => 'fweb'], static function (): void {
     Route::get('/verifikasi-surat/{id_encoded?}', 'Verifikasi_surat@decode')->name('web.verifikasi_surat.decode');
     Route::get('/verifikasi-surat-dinas/{id_encoded?}', 'Verifikasi_surat@decodeSuratDinas')->name('web.verifikasi_surat.decode-surat-dinas');
 
+    // Ringkasan Cerdas Desa (API Publik & Unduhan Terfilter)
+    Route::group('ringkasan-cerdas', static function (): void {
+        Route::get('api', 'RingkasanCerdas@api')->name('ringkasan-cerdas.api');
+        Route::get('dataset/{slug}', 'RingkasanCerdas@dataset')->name('ringkasan-cerdas.dataset');
+        Route::get('unduh/{slug}', 'RingkasanCerdas@unduh')->name('ringkasan-cerdas.unduh');
+    });
+
     // Aktivasi Tema
     Route::get('/aktivasi-tema', 'AktivasiTemaController@index')->name('web.aktivasi-tema.index');
 });

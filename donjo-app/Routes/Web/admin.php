@@ -436,6 +436,15 @@ Route::group('pemilihan', static function (): void {
     Route::post('/delete_all', 'Pemilihan@delete_all')->name('pemilihan.delete_all');
 });
 
+// Statistik > Ringkasan Cerdas Desa
+Route::group('ringkasan_cerdas', static function (): void {
+    Route::get('/', 'Ringkasan_cerdas@index')->name('ringkasan_cerdas.index');
+    Route::post('/perbarui', 'Ringkasan_cerdas@perbarui')->name('ringkasan_cerdas.perbarui');
+    Route::get('/dataset/{slug}', 'Ringkasan_cerdas@dataset')->name('ringkasan_cerdas.dataset');
+    Route::get('/unduh/{slug}', 'Ringkasan_cerdas@unduh')->name('ringkasan_cerdas.unduh');
+    Route::post('/simpan_pengaturan', 'Ringkasan_cerdas@simpan_pengaturan')->name('ringkasan_cerdas.simpan_pengaturan');
+});
+
 // Statistik > Statistik Kependudukan
 Route::group('statistik', static function (): void {
 

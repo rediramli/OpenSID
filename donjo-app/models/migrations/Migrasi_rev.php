@@ -35,6 +35,9 @@
  *
  */
 
+use App\Enums\StatusEnum;
+use App\Models\Modul;
+use App\Services\RingkasanCerdasService;
 use App\Traits\Migrator;
 
 defined('BASEPATH') || exit('No direct script access allowed');
@@ -45,6 +48,70 @@ class Migrasi_rev
 
     public function up()
     {
-        // shortcut_cache();
+        $this->tambahModulRingkasanCerdas();
+        $this->tambahPengaturanRingkasanCerdas();
+    }
+
+    protected function tambahModulRingkasanCerdas(): void
+    {
+        $this->createModul([
+            'modul'       => 'Ringkasan Cerdas',
+            'slug'        => 'ringkasan-cerdas',
+            'url'         => 'ringkasan_cerdas',
+            'aktif'       => StatusEnum::YA,
+            'ikon'        => 'fa-line-chart',
+            'ikon_kecil'  => 'fa-line-chart',
+            'level'       => 2,
+            'hidden'      => 0,
+            'parent'      => Modul::PARENT,
+            'parent_slug' => 'statistik',
+        ]);
+    }
+
+    protected function tambahPengaturanRingkasanCerdas(): void
+    {
+        $this->createSetting([
+            'judul'      => 'Publikasi Ringkasan Cerdas',
+            'key'        => RingkasanCerdasService::SETTING_PUBLIK_AKTIF,
+            'value'      => '0',
+            'keterangan' => 'Aktifkan penayangan Ringkasan Cerdas Desa pada halaman publik dan API tema.',
+            'jenis'      => 'boolean',
+            'option'     => null,
+            'attribute'  => null,
+            'kategori'   => 'Ringkasan Cerdas',
+        ]);
+
+        $this->createSetting([
+            'judul'      => 'Publikasi Narasi Ringkasan Cerdas',
+            'key'        => RingkasanCerdasService::SETTING_PUBLIK_NARASI,
+            'value'      => '1',
+            'keterangan' => 'Tampilkan kalimat ringkasan otomatis pada tampilan publik.',
+            'jenis'      => 'boolean',
+            'option'     => null,
+            'attribute'  => null,
+            'kategori'   => 'Ringkasan Cerdas',
+        ]);
+
+        $this->createSetting([
+            'judul'      => 'Indikator Publik Ringkasan Cerdas',
+            'key'        => RingkasanCerdasService::SETTING_PUBLIK_INDIKATOR,
+            'value'      => json_encode(RingkasanCerdasService::DEFAULT_INDIKATOR_PUBLIK),
+            'keterangan' => 'Daftar indikator angka kunci (JSON array) yang boleh ditampilkan ke publik.',
+            'jenis'      => 'textarea',
+            'option'     => null,
+            'attribute'  => null,
+            'kategori'   => 'Ringkasan Cerdas',
+        ]);
+
+        $this->createSetting([
+            'judul'      => 'Dataset Publik Ringkasan Cerdas',
+            'key'        => RingkasanCerdasService::SETTING_PUBLIK_DATASET,
+            'value'      => json_encode(RingkasanCerdasService::DEFAULT_DATASET_PUBLIK),
+            'keterangan' => 'Daftar slug dataset Ruang Data (JSON array) yang boleh diakses dan diunduh publik.',
+            'jenis'      => 'textarea',
+            'option'     => null,
+            'attribute'  => null,
+            'kategori'   => 'Ringkasan Cerdas',
+        ]);
     }
 }
